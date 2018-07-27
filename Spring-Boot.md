@@ -1,8 +1,8 @@
 [Spring Boot][1] makes it very easy to create a Spring-powered application with a minimum amount of work. An application created with Spring Boot can be:
 
- - Created without a single line of XML configuration,
+ - Created without a single line of XML configuration.
  - Created without any requirement of an application server because Spring Boot provides an application server (Embed Tomcat, Jetty or Undertow).
- - Largely autoconfigured with some sensible defaults and opinionated starter POMs to simplify your Maven configuration,
+ - Largely autoconfigured with some sensible defaults and opinionated starter POMs to simplify your Maven configuration.
  - Provide production-ready features such as metrics, health checks, and externalized configuration.
 
 Spring Boot consists of several (optional) modules
@@ -16,7 +16,52 @@ Spring Boot consists of several (optional) modules
 
 Spring Boot CLI
 ---------------
-A command line interface, based on [Groovy](http://groovy-lang.org/), for starting/stopping Spring Boot created applications.  
+A command line interface, based on [Groovy](http://groovy-lang.org/), for starting/stopping Spring Boot created applications.<br />
+By uisng CLI you can compile and run [Spring scripts are written in Groovy](https://spring.io/blog/2013/08/06/spring-boot-simplifying-spring-for-everyone#spring-scripts) by using the run command.
+
+* [Running Applications with the CLI](https://docs.spring.io/spring-boot/docs/current/reference/html/cli-using-the-cli.html#cli-run): `hello.groovy`. 
+    ```groovy
+    @RestController
+    class WebApplication {
+        @RequestMapping("/")
+        String home() {
+            "Hello World!"
+        }
+    }
+    ```
+    To compile and run the application, type the following command:
+    ```shell
+    $ spring run hello.groovy
+    ```
+
+    _Groovy script is the main() method that calls `SpringApplication` and the `@EnableAutoConfiguration` annotation._
+	<br />We automatically create the Spring `@Configuration` that you would otherwise need to write
+	<br />We start up an embedded servlet container and handle incoming requests on port 8080
+	
+* Running Applications with the java: `hello.java`. 
+    ```java
+    @RestController
+    @EnableAutoConfiguration
+    class WebApplication {
+        @RequestMapping("/")
+        String home() {
+            "Hello World!"
+        }
+        
+        public static void main(String[] args) throws Exception {
+            SpringApplication.run(WebApplication.class, args);
+        }
+    }
+    ```
+    To compile and run the application, type the following command:
+    ```shell
+    $ javac WebApplication.java
+    $ java WebApplication
+    ```
+
+[SPRING INITIALIZR](http://start.spring.io/) <sub>bootstrap your application now</sub> <sup>[Example](https://medium.com/@hantsy/build-a-reactive-application-with-spring-boot-2-0-9e6ae64929d0)</sup>
+
+![](https://cdn-images-1.medium.com/max/800/0*CGqvBOiwv4X9sLeO.png)
 
 Spring Boot Core
 ----------------
@@ -24,7 +69,9 @@ The base for other modules, but it also provides some functionality that can be 
 
 Spring Boot Autoconfigure
 -------------------------
-Module to autoconfigure a wide range of Spring projects. It will detect the availability of certain frameworks (Spring Batch, Spring Data JPA, Hibernate, JDBC). When detected it will try to automatically configure that framework with some sensible defaults, which in general can be overridden in an application.properties/.yml file.
+Module to autoconfigure a wide range of Spring projects. It will detect the availability of certain frameworks (Spring Batch, Spring Data JPA, Hibernate, JDBC). When detected it will try to automatically configure that framework with some sensible defaults, which in general can be overridden in an `application.properties/.yml` file.
+
+Spring based applications have a lot of configuration. When we use Spring MVC, we need to configure component scan, dispatcher servlet, a view resolver, web jars(for delivering static content) among other things. _Spring Boot comes with very little Spring configuration_
 
 Spring Boot Actuator
 --------------------
@@ -33,6 +80,9 @@ This project, when added, will enable certain enterprise features (Security, Met
 Spring Boot Starters
 --------------------
 Different quickstart projects to include as a dependency in your Maven or Gradle build file. It will have the needed dependencies for that type of application. Currently, there are starter projects for a web project (Tomcat and Jetty based), Spring Batch, Spring Data JPA, Spring Integration, Spring Security exist. In the (near) future more may be expected.
+
+Spring Boot Starters are just JAR Files. They are used by Spring Boot Framework to provide “Auto-Dependency Resolution”.
+
 
 Spring Boot Tools
 -----------------
@@ -50,4 +100,6 @@ The Maven and Gradle build tool, as well as the custom Spring Boot Loader (used 
 
 #### [Spring Boot Actuator](http://www.baeldung.com/spring-boot-actuators)
 
+Spring Boot Actuator is a sub-project of Spring Boot. Which includes a number of additional features to help you Monitor and Mangae your application when it's pushed to production.
 
+You can choose to Manage and Monitor your application using HTTP Endpoints, with JMX or even by Remote SHELL(SSH or TELNET). Auditing, Health and Metrics gathering can be automatically applied to your application.
