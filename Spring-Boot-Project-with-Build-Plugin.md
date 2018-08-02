@@ -28,11 +28,118 @@ _By default, the run goal runs in the same process unless jvm arguments or an ag
 
 Executable JAR/WAR [POM form boot-parent](https://github.com/spring-projects/spring-boot/blob/master/spring-boot-project/spring-boot-starters/spring-boot-starter-parent/pom.xml#L95) with main method.
 
-> In addition to the standard packaging, everything in the providedRuntime configuration will be packaged in WEB-INF/lib-provided.
+The _**spring-boot-loader**_ modules lets Spring Boot support executable jar and war files. If you use the Maven plugin or the Gradle plugin, executable jars are automatically generated, and you generally do not need to know the details of how they work.
 
- * [Creating an executable jar](https://docs.spring.io/spring-boot/docs/1.2.5.RELEASE/reference/html/getting-started-first-application.html#getting-started-first-application-executable-jar)
- * []()
- 
+The org.springframework.boot.loader.Launcher class is a special bootstrap class that is used as an executable jar’s main entry point. It is the actual _`Main-Class`_ in your jar file, and it is used to setup an appropriate **URLClassLoader** and ultimately call your `main()` method.
+
+**ExecutableArchiveLauncher** « There are three launcher subclasses ([JarLauncher](https://github.com/spring-projects/spring-boot/blob/master/spring-boot-project/spring-boot-tools/spring-boot-loader/src/main/java/org/springframework/boot/loader/JarLauncher.java), [WarLauncher](https://github.com/spring-projects/spring-boot/blob/master/spring-boot-project/spring-boot-tools/spring-boot-loader/src/main/java/org/springframework/boot/loader/WarLauncher.java), and PropertiesLauncher). Their purpose is to load resources (.class files and so on.) from nested jar files or war files in directories (as opposed to those explicitly on the classpath)._
+
+> [Launcher Manifest](https://docs.spring.io/spring-boot/docs/current/reference/html/executable-jar.html#executable-jar-launcher-manifest) « You need to specify an appropriate Launcher as the `Main-Class` attribute of **`META-INF/MANIFEST.MF`**. The actual class that you want to launch (that is, the class that contains a main method) should be specified in the `Start-Class` attribute.
+
+The following example shows a typical **`MANIFEST.MF`** for an executable **jar file**:
+```mf
+Main-Class: org.springframework.boot.loader.JarLauncher
+Start-Class: com.mycompany.project.MyApplication
+```
+For a **war file**, it would be as follows:
+```mf
+Main-Class: org.springframework.boot.loader.WarLauncher
+Start-Class: com.mycompany.project.MyApplication
+```
+
+> [Creating an executable jar](https://docs.spring.io/spring-boot/docs/1.2.5.RELEASE/reference/html/getting-started-first-application.html#getting-started-first-application-executable-jar) <sup>[maven-jar-plugin](https://github.com/spring-projects/spring-boot/blob/master/spring-boot-project/spring-boot-starters/spring-boot-starter-parent/pom.xml#L95)</sup>
+
+Creates a BootJar task named bootJar that will create an executable, fat jar for the project. The jar will contain everything on the runtime classpath of the `main source set`; classes are packaged in `BOOT-INF/classes` and jars are packaged in `BOOT-INF/lib`.
+
+The [`spring-boot-maven-plugin`](https://docs.spring.io/spring-boot/docs/current/maven-plugin/) can be used to create an executable “fat” JAR. If you use the [`spring-boot-starter-parent`](https://github.com/spring-projects/spring-boot/blob/master/spring-boot-project/spring-boot-starters/spring-boot-starter-parent/pom.xml#L95) POM, you can declare the plugin and your jars are repackaged as follows:
+
+Executable [Jar File Structure](https://docs.spring.io/spring-boot/docs/current/reference/html/executable-jar.html#executable-jar-jar-file-structure):
+
+```
+example.jar
+ |
+ +-META-INF
+ |  +-MANIFEST.MF
+ +-org
+ |  +-springframework
+ |     +-boot
+ |        +-loader
+ |           +-<spring boot loader classes>
+ +-BOOT-INF
+    +-classes
+    |  +-mycompany
+    |     +-project
+    |        +-YourClasses.class
+    +-lib
+       +-dependency1.jar
+       +-dependency2.jar
+```
+
+
+
+> [Creating an executable war](https://docs.spring.io/spring-boot/docs/current/gradle-plugin/reference/html/#reacting-to-other-plugins-war) <sup>[maven-war-plugin](https://github.com/spring-projects/spring-boot/blob/master/spring-boot-project/spring-boot-starters/spring-boot-starter-parent/pom.xml#L107)</sup>
+
+In addition to the standard packaging, everything in the providedRuntime configuration will be packaged in `WEB-INF/lib`-provided.
+
+Executable [War File Structure](https://docs.spring.io/spring-boot/docs/current/reference/html/executable-jar.html#executable-jar-war-file-structure)
+
+```
+example.war
+ |
+ +-META-INF
+ |  +-MANIFEST.MF
+ +-org
+ |  +-springframework
+ |     +-boot
+ |        +-loader
+ |           +-<spring boot loader classes>
+ +-WEB-INF
+    +-classes
+    |  +-com
+    |     +-mycompany
+    |        +-project
+    |           +-YourClasses.class
+    +-lib
+    |  +-dependency1.jar
+    |  +-dependency2.jar
+    +-lib-provided
+       +-servlet-api.jar
+       +-dependency3.jar
+```
+
+> Create a [Non-executable JAR with Exclusions](https://docs.spring.io/spring-boot/docs/current/reference/html/howto-build.html#howto-create-a-nonexecutable-jar)
+
+Often, if you have an executable and a non-executable jar as two separate build products, the executable version has additional configuration files that are not needed in a library jar. For example, the application.yml configuration file might by excluded from the non-executable JAR.
+
+```xml
+<build>
+  <plugins>
+    <plugin>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-maven-plugin</artifactId>
+    </plugin>
+    <plugin>
+      <artifactId>maven-jar-plugin</artifactId>
+      <executions>
+        <execution>
+          <id>lib</id>
+          <phase>package</phase>
+          <goals>
+            <goal>jar</goal>
+          </goals>
+          <configuration>
+            <classifier>lib</classifier>
+            <excludes>
+              <exclude>application.yml</exclude>
+            </excludes>
+          </configuration>
+        </execution>
+      </executions>
+    </plugin>
+  </plugins>
+</build>
+```
+
 ----
 
 > **By default, the executable archive’s main class will be [configured automatically](https://docs.spring.io/spring-boot/docs/current/gradle-plugin/reference/html/#packaging-executable-configuring) by looking for a class with a `public static void main(String[])` method in directories on the task’s classpath.**
@@ -77,15 +184,15 @@ springBoot {
 > [ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.1:compile (default-compile) on project BootWeb: Compilation failure
 > [ERROR] No compiler is provided in this environment. Perhaps you are running on a JRE rather than a JDK?
 
-> Eclipse / Window / Preferences / Java / Installed JRE's
+> **Eclipse / Window / Preferences / Java / Installed JRE's**
 > (Check JRE is added to the newly created java porjects)
 > [Maven ERROR] If you have set loaction to JRE, Use this in POM file `<java-version>1.8</java-version>` to avoid error.
 > Or Add JDK rather than JRE.
 
 > > [**Start-Class entry in its manifest.**](https://github.com/spring-projects/spring-boot/blob/master/spring-boot-project/spring-boot-starters/spring-boot-starter-parent/pom.xml#L95) `<start-class>com.github.boot.MainClass</start-class>`
 >
-> Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:1.5.4.RELEASE:run (default-cli) on
->  project BootWeb: Execution default-cli of goal org.springframework.boot:spring-boot-maven-plugin:1.5.4.RELEASE:run failed: 
+> Failed to execute goal `org.springframework.boot:spring-boot-maven-plugin:1.5.4.RELEASE:run` (default-cli) on
+>  project BootWeb: Execution default-cli of goal `org.springframework.boot:spring-boot-maven-plugin:1.5.4.RELEASE:run` failed: 
 >  Unable to find a single main class from the following candidates 
 >  [com.github.boot.MainClass, com.github.boot.MainClass2]
 
@@ -104,6 +211,7 @@ springBoot {
     ```cmd
     $ gradle bootRun
     ```
+
 ----
 
 Developing your first Spring Boot application [`docs.spring.io`](https://docs.spring.io/spring-boot/docs/1.2.5.RELEASE/reference/html/getting-started-first-application.html)
