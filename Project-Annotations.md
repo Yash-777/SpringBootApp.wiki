@@ -1,3 +1,15 @@
+#### Using the [@SpringBootApplication Annotation](https://docs.spring.io/spring-boot/docs/current/reference/html/using-boot-using-springbootapplication-annotation.html)
+
+Many Spring Boot developers like their apps to use auto-configuration, component scan and be able to define extra configuration on their "application class". A single @SpringBootApplication annotation can be used to enable those three features, that is:
+
+ * **@EnableAutoConfiguration**: enable Spring Boot’s auto-configuration mechanism
+ * **@ComponentScan**: enable @Component scan on the package where the application is located (see the best practices)
+ * **@Configuration**: allow to register extra beans in the context or import additional configuration classes
+
+---
+
+#### [Spring Beans and Dependency Injection](https://docs.spring.io/spring-boot/docs/current/reference/html/using-boot-spring-beans-and-dependency-injection.html)
+
 [StackPost](https://stackoverflow.com/a/22628498/5081877) « In Spring `@Component`, `@Service`, `@Controller`, and `@Repository` are Stereotype annotations which are used for:
 
 ![](http://i.stack.imgur.com/nXfyV.jpg)
