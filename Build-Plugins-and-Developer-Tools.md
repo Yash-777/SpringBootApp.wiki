@@ -225,7 +225,7 @@ Building an Application with Spring Boot [`spring.io`](https://spring.io/guides/
 #### Spring Boot Maven Plugin
 The Spring Boot Maven Plugin provides Spring Boot support in Maven, allowing you to package executable jar or war archives and run an application “in-place”.
 
-* [**Developer Tools**](https://docs.spring.io/spring-boot/docs/current/reference/html/using-boot-devtools.html)
+#### Reload Static Content using [**Developer Tools**](https://docs.spring.io/spring-boot/docs/current/reference/html/using-boot-devtools.html)
 
 _Developer tools are automatically disabled when running a fully packaged application. If you want to use a certain remote devtools feature, you need to disable the excludeDevtools build property to include it. The property is supported with both the Maven and Gradle plugins._
 
@@ -246,6 +246,12 @@ Devtools can also be configured to only refresh the browser whenever a static re
 ```
 spring.devtools.remote.restart.enabled=false
 ```
+
+#### [Reload Templates without Restarting the Container](https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#howto-reload-thymeleaf-template-content)
+Most of the templating technologies supported by Spring Boot include a configuration option to disable caching (described later in this document). If you use the **spring-boot-devtools** module, these properties are automatically configured for you at development time.
+
+#### Thymeleaf Templates
+If you use Thymeleaf, set **`spring.thymeleaf.cache`** to `false`. See ThymeleafAutoConfiguration for other Thymeleaf customization options.
 
 By default, Spring Boot’s Devtools module, `org.springframework.boot:spring-boot-devtools`, will be excluded from an executable `jar` or `war`. If you want to include Devtools in your archive set the [excludeDevtools property to `false`](https://docs.spring.io/spring-boot/docs/current/gradle-plugin/reference/html/#packaging-executable-configuring-excluding-devtools):
 
