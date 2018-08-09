@@ -11,6 +11,36 @@ Spring boot provides multiple ways to read application.properties files:
  * Spring boot is also capable to read application properties using <kbd>@Bean</kbd> configuration
  * <kbd>@Value</kbd> annotation can also be used to read application.properties.
 
+#### Spring boot @ConfigurationProperties, @PropertySource Example
+
+Example <sup>[Reference Post](https://javadeveloperzone.com/spring-boot/spring-boot-read-properties-using-configurationproperties/)</sup>
+```java
+@Component // Declared as a component to allow @Autowired
+@PropertySource("classpath:config.properties")
+@ConfigurationProperties(prefix = "app") // prefix app, find app.* values
+// If key available in applicaiton.properties it will read,if not available the search in config.properties.
+public class AppPropertiesComponent {
+	private String domain;	 // it will contains app.domain propery value
+	private String subdomain;
+	private int domainCount;
+	// Setters, getters ...
+}
+```
+
+**@PropertySource** has been available since _Spring 3.1_
+
+_Spring 4_ and **@PropertySources** <sup>[Reference post](https://www.mkyong.com/spring/spring-propertysources-example/)</sup>
+```java
+@Configuration
+@PropertySources({
+  @PropertySource("classpath:config.properties"),
+  @PropertySource("classpath:db.properties")
+})
+public class AppConfig {
+  //...
+}
+```
+
 ---
 
 #### Spring Boot [Reference Guide](https://docs.spring.io/spring-boot/docs/current/reference/html/index.html)
