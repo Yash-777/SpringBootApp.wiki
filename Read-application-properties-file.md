@@ -41,6 +41,16 @@ public class AppConfig {
 }
 ```
 
+Add Spring Boot configuration process in `POM.xml`
+
+```xml
+<dependency>
+	<groupId>org.springframework.boot</groupId>
+	<artifactId>spring-boot-configuration-processor</artifactId>
+	<optional>true</optional>
+</dependency>
+```
+
 ---
 
 #### Spring Boot [Reference Guide](https://docs.spring.io/spring-boot/docs/current/reference/html/index.html)
