@@ -1,7 +1,19 @@
 #### application-servlet.xml (vs) application.properties
 
+---
+
+#### ViewResolver
+Here it means that when the controller returns a value, then it resolves the view like this.
+<br />EX: `/WEB_INF/jsp/ + return value + .jsp`
+
 ```xml
-<bean class="org.springframework.web.servlet.view.InternalResourceViewResolver" p:prefix="/WEB-INF/jsp/" p:suffix=".jsp" />
+<bean class="org.springframework.web.servlet.view.InternalResourceViewResolver"
+      p:prefix="/WEB-INF/jsp/" p:suffix=".jsp" />
+<!-- OR -->
+<bean class = "org.springframework.web.servlet.view.InternalResourceViewResolver">
+   <property name = "prefix" value = "/WEB-INF/jsp/"/>
+   <property name = "suffix" value = ".jsp"/>
+</bean>
 ```
 ```properties
 spring.mvc.view.prefix= /WEB-INF/pages/
@@ -10,6 +22,7 @@ spring.mvc.view.suffix= .jsp
 
 ---
 
+#### Context-ComponentScan
 Activates various annotations to be detected in bean classes: Spring's `@Required,@Resource,@Inject and @Autowired`
 
 Scans the class-path for annotated components that will be auto-registered as Spring beans. For example `@Controller,@Repository,@Component and @Service`. Make sure to set the correct base-package
@@ -27,7 +40,6 @@ Scans the class-path for annotated components that will be auto-registered as Sp
 ---
 
 #### MVC [Static Content](https://docs.spring.io/spring-boot/docs/current/reference/html/boot-features-developing-web-applications.html#boot-features-spring-mvc-static-content)
-
 
 In Spring every request will go through the DispatcherServlet. To avoid Static file request through DispatcherServlet(Front contoller) we configure MVC Static content.
 
@@ -72,3 +84,33 @@ registry
 	.addResolver(new PathResourceResolver());
 ```
 You can access from URL:`http://localhost:8090/css/style.css`.
+
+---
+
+#### Read multiple properties files.
+
+[Customizing bean factories with BeanFactoryPostProcessors](https://docs.spring.io/spring/docs/1.2.x/reference/beans.html#beans-factory-customizing-factory-postprocessors) « Use `PropertyPlaceholderConfigurer` to read multiple properties files.
+
+
+```xml
+<!-- <context:property-placeholder location="classpath:db.properties,app.properties" /> -->
+<bean id="propertyConfigurer" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+    <property name="locations">
+        <list value-type="org.springframework.core.io.Resource">
+            <value>classpath:config.properties</value>
+            <value>classpath:mongo.properties</value>
+            <value>classpath:mail.properties</value>
+        </list>
+    </property>
+    <property name="ignoreResourceNotFound" value="true"/>
+</bean>
+```
+
+Spring Boot reading form programming configuration [`Spring4-@PropertySources`, Spring3-@PropertySource`](https://github.com/Yash-777/SpringBootApp/wiki/Read-application-properties-file).
+
+```java
+@PropertySources({
+  @PropertySource("classpath:config.properties"),
+  @PropertySource("classpath:db.properties")
+})
+```
