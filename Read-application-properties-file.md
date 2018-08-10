@@ -54,7 +54,7 @@ public class AppPropertiesComponent {
 
 _Spring 4_ and **@PropertySources** <sup>[Reference post](https://www.mkyong.com/spring/spring-propertysources-example/)</sup>
 ```java
-@Configuration
+@Component
 @PropertySources({
   @PropertySource("classpath:config.properties"),
   @PropertySource("classpath:db.properties")
