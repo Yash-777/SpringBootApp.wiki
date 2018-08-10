@@ -76,6 +76,54 @@ Add Spring Boot configuration process in `POM.xml`
 
 ---
 
+##### @Component
+
+Indicates that an annotated class is a "component". Such classes are considered as candidates for auto-detection when using annotation-based configuration and classpath scanning. 
+
+Other class-level annotations may be considered as identifying a component as well, typically a special kind of component: e.g. the @Repository annotation or AspectJ's @Aspect annotation. 
+
+```java
+@Component
+@PropertySources({
+	@PropertySource(value = "classpath:global.properties", ignoreResourceNotFound=true),
+	@PropertySource("classpath:config.properties")
+})
+@ConfigurationProperties(prefix = "app") // prefix app, find app.* values
+// If key available in applicaiton.properties it will read,if not available the search in global.properties.
+public class AppPropertiesComponent {
+	private String domain;	 // it will contains app.domain propery value
+	private String subdomain;
+	private int domainCount;
+	// Setters and getters.
+}
+```
+
+##### @Configuration
+
+Indicates that a class declares one or more @Bean methods and may be processed by the Spring container to generate bean definitions and service requests for those beans at runtime, for example: 
+
+```java
+@Configuration
+public class TomcatHttpAndHttpsConfig {
+	
+	@Value("${app.ssl.redirect:true}")
+	private boolean sslRedirect;
+	
+	@Value("${app.domain}")
+	private String applicationDomain;
+	
+	@PostConstruct
+	public void print() {
+		System.out.println("============");
+		System.out.println("Application Domain Name : "+ applicationDomain);
+		System.out.println("SSL Redirect            : "+ sslRedirect);
+		System.out.println("============");
+	}
+}
+```
+
+---
+
 #### Spring Boot [Reference Guide](https://docs.spring.io/spring-boot/docs/current/reference/html/index.html)
 
  * [Common application properties](https://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html)
