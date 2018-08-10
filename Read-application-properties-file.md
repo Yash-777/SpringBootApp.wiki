@@ -9,7 +9,30 @@ Spring boot provides multiple ways to read application.properties files:
  * Spring boot can read application properties file using <kbd>org.springframework.core.env.Environment</kbd>
  * Spring boot can also read application properties using <kbd>@ConfigurationProperties</kbd> annotation, here is an example to read application property using @ConfigurationProperties and another example can be found here.
  * Spring boot is also capable to read application properties using <kbd>@Bean</kbd> configuration
- * <kbd>@Value</kbd> annotation can also be used to read application.properties.
+ * <kbd>@Value</kbd> annotation can also be used to read application.properties. @Value has been available since Spring 3.0
+
+
+#### Using Spring @Value with Defaults <sup>[baeldung.com](https://www.baeldung.com/spring-value-defaults), [mkyong.com](https://www.mkyong.com/spring3/spring-value-default-value/)</sup>
+
+Spring’s @Value annotation provides a convenient way to inject property values into components. It’s also quite useful to provide sensible defaults for cases where a property may not be present.
+
+That’s what we’re going to be focusing on in this article – how to specify a default value for the @Value Spring annotation. For a more detailed quick guide on @Value, see the article [here](https://www.baeldung.com/spring-value-annotation).
+
+Let’s look at the basic syntax for setting a default value for a property:
+```java
+@Value("${some.key:my default value}")
+private String stringWithDefaultValue;
+
+@Value("${some.key:true}")
+private boolean booleanWithDefaultValue;
+
+@Value("${some.key:42}")
+private int intWithDefaultValue;
+
+@Value("${my.int.config: 100}")
+int myIntConfig;
+```
+> Note: there is no space before the colon, but an extra space after the colon.
 
 #### Spring boot @ConfigurationProperties, @PropertySource Example
 
