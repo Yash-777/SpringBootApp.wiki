@@ -1,73 +1,3 @@
-_Java Keytool is a key and certificate management utility. It allows users to manage their own public/private key pairs and certificates. It also allows users to cache certificates. Java Keytool stores the keys and certificates in what is called a keystore. By default the Java keystore is implemented as a file. It protects private keys with a password. A Keytool keystore contains the private key and any certificates necessary to complete a chain of trust and establish the trustworthiness of the primary certificate._
-
-_Each certificate in a Java keystore is associated with a unique alias. When creating a Java keystore you will first create the .jks file that will initially only contain the private key. You will then generate a CSR and have a certificate generated from it. Then you will import the certificate to the keystore including any root certificates. Java Keytool also several other functions that allow you to view the details of a certificate or list the certificates contained in a keystore or export a certificate._
-
----
-
-#### Creating self-signed certificates for the TLS communication <sup>[docs.bmc.com](https://docs.bmc.com/docs/PATROLAgent/113/creating-self-signed-certificates-for-the-tls-communication-766671155.html)</sup>
-
-_A self-signed certificate is a certificate that is signed with its own private key. Self-signed certificates can be used to encrypt data just like the CA-signed certificates, but the users are shown a warning that says the certificate is not trusted by their computer or browser. Therefore, use self-signed certificates only if you do not need to prove your service identity to its users (e.g. non-production or non-public servers)._
-
-There are various tools available to generate self-signed certificates. Following section lists some of them:
-
-* Create key store and trust store using Oracle keytool. For more information, see the following documentation:
-   * Oracle documentation: [_Generating a key store and a trust store_](https://docs.oracle.com/cd/E19509-01/820-3503/ggfgo/index.html)
-   * Oracle documentation: [_Creating a key store in JKS format_](http://docs.oracle.com/cd/E19509-01/820-3503/ggfen/index.html)
-   * Oracle JAVA Tutorial: [_Generating keys_](http://docs.oracle.com/javase/tutorial/security/toolsign/step3.html)
-* Create security certificates using open source tool [_OpenSSL tool_](https://www.openssl.org/).
-* Create security certificates using Mozilla NSS tool. For more information, see [_NSS Tools certutil_](https://developer.mozilla.org/en-US/docs/Mozilla/Projects/NSS/tools/NSS_Tools_certutil).
-
-----
-
-#### Code Signer <sup>Jar Signing Certificate</sup>
-
-[_Distinguished-Name Information_](https://docs.oracle.com/javase/tutorial/security/toolsign/step3.html)
-<br />_If you use the preceding keystore command, you will be prompted for your distinguished-name information. Following are the prompts; the bold indicates what you should type._
-
-Type the following command in your command window to create a keystore named examplestore and to generate keys:
-```
-keytool -genkey -keystore examplestore -alias signFiles
-```
-
-```
-C:\Program Files\Java\jdk1.6.0_45\bin>keytool.exe -genkey -keystore worldClasseskeys -alias yash
-Enter keystore password: <tomcatpass>
-Re-enter new password:   <tomcatpass>
-What is your first and last name?
-  [Unknown]:  Yash
-What is the name of your organizational unit?
-  [Unknown]:  worldClasses
-What is the name of your organization?
-  [Unknown]:  IT
-What is the name of your City or Locality?
-  [Unknown]:  HYD
-What is the name of your State or Province?
-  [Unknown]:  TELANGANA
-What is the two-letter country code for this unit?
-  [Unknown]:  IN
-Is CN=Yash, OU=worldClasses, O=IT, L=HYD, ST=TELANGANA, C=IN correct?
-  [no]:  YES
-
-Enter key password for <yash>
-        (RETURN if same as keystore password): <tomcatpass>
-Re-enter new password: <tomcatpass>
-```
-
-[_Sign the JAR File_](https://docs.oracle.com/javase/tutorial/security/toolsign/step4.html)
-<br />Now you are ready to sign the JAR file. Type the following in your command window to sign the JAR file Count.jar, using the private key in the keystore entry aliased by signFiles, and to name the resulting signed JAR file sCount.jar:
-```
-jarsigner -keystore examplestore -signedjar sCount.jar Count.jar signFiles 
-```
-You will be prompted for the store password and the private key password.
-
-> _Note: The jarsigner tool extracts the certificate from the keystore entry whose alias is signFiles and attaches it to the generated signature of the signed JAR file._
-
-worldClasses_CodeSign «
-```
-jarsigner.exe -keystore D:\worldClasseskeys.jks D:\Tomcats\tomcat-7.0.37\webapps\ROOT\LearnJava.jar yash
-```
-
-----
 
 WHAT DOES SSL NEED FOR? <sup>[SSL RadisOL](https://radisol.ru/en/ssl?gs=11330)</sup>
 <br />People use SSL to protect data at the Internet. Data transmission occurs over a secure protocol HTTPS between users browser and hosters server when SSL enabled. These data may be decrypted using special key only. For example, you need SSL if your site is online shop and it receives and sends funds or keeps customers personal data.
@@ -128,14 +58,74 @@ Enter key password for <mylocal-tomcat>
 Re-enter new password:
 ```
 
+#### Single line of Command to generate JKS <sup>[opencodez.com](https://www.opencodez.com/java/implement-2-way-authentication-using-ssl.htm)</sup>
+Create a JKS file for Server with below command on your shell or command prompt. Please make sure to change the information like company, location etc as per your need
+
+```
+keytool -genkey -alias MyServer -keyalg RSA -validity 1825 -keystore "MyServer.jks" -storetype JKS
+-dname "CN=myserver.com,OU=My Company Name,O=My Organization,L=My Location,ST=My State,C=My Country Short Code" 
+-keypass password -storepass password
+```
+
+_At the end of this operation, we’ll get a keystore containing a brand new SSL certificate. To check the content of the keystore, we can use keytool again:_
+```
+keytool -list -v -keystore keystore.jks
+```
+_To test the content of a keystore following the PKCS12 format, you can use the following command:_
+```
+keytool -list -v -storetype pkcs12 -keystore keystore.p12
+```
+KeyTool list:
+```
+D:\Yashwanth>keytool -list -v -keystore keystore.jks
+Enter keystore password: <tomcat>
+
+Keystore type: JKS
+Keystore provider: SUN
+
+Your keystore contains 1 entry
+
+Alias name: mylocal-tomcat
+Creation date: Aug 10, 2018
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+```
 ----
+
+By default your Spring Boot embedded Tomcat container will have HTTP on port 8080 enabled. _**Spring Boot lets you configure HTTP or HTTPS in the application.properties, but not both at once.**_ If you want to enable both you will need to configure at least one programmatically. The Spring Boot reference documentation recommends configuring HTTPS in the application.properties since it’s the more complicated than HTTP.
 
 #### [Configure SSL](https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#howto-configure-ssl)
 
-SSL can be configured declaratively by setting the various server.ssl.* properties, typically in application.properties or application.yml. The following example shows setting SSL properties in application.properties:
+SSL can be configured declaratively by setting the various server.ssl.* properties, typically in <kbd>**application.properties**</kbd> or <kbd>**application.yml**</kbd>.
+<br />The following example shows setting SSL properties in <kbd>application.properties</kbd> file under `src/main/resources` of your Spring Boot application:
 ```properties
 server.port                   = 8443
 server.ssl.key-store          = classpath:keystore.jks
 server.ssl.key-store-password = secret
 server.ssl.key-password       = another-secret
+
+server.ssl.keyAlias           = mylocal-tomcat
+server.ssl.keyStoreType       = PKCS12
 ```
+We can configure Spring Boot using the <kbd>application.yml</kbd> file located in the `src/main/resources` folder.
+```yml
+server:
+  port: 8443
+  ssl:
+    enabled: true
+    key-alias: mylocal-tomcat
+    key-password: tomcat
+    key-store: classpath:keystore.jks
+    key-store-provider: SUN
+    key-store-type: JKS
+    key-store-password: tomcat
+```
+
+----
+
+Refere links:
+
+ * https://memorynotfound.com/spring-boot-configure-tomcat-ssl-https/
+ * https://drissamri.be/blog/java/enable-https-in-spring-boot/
+ * https://www.thomasvitale.com/https-spring-boot-ssl-certificate/
+ * https://www.opencodez.com/java/implement-2-way-authentication-using-ssl.htm
