@@ -1,3 +1,34 @@
+**Bean:** is an object, which is created, managed and destroyed in Spring Container. We can inject an object into the Spring Container through the metadata(either xml or annotation), which is called inversion of control.
+
+From Stack [Post](https://stackoverflow.com/a/49443630/5081877)
+
+| Bean | Bean Life Cycle |
+| :--: | :--: |
+| ![](https://i.stack.imgur.com/UugO2.jpg) | ![](https://i.stack.imgur.com/kpxyA.jpg) |
+
+
+---
+
+**[@Bean](https://docs.spring.io/spring-javaconfig/docs/1.0.0.M4/reference/html/ch02s02.html) is a method-level annotation** and a direct analog of the XML <bean/> element. The annotation supports most of the attributes offered by <bean/>, such as: init-method, destroy-method, autowiring, lazy-init, dependency-check, depends-on and scope.
+
+#### Declaring a bean
+To declare a bean, simply annotate a method with the @Bean annotation. When JavaConfig encounters such a method, it will execute that method and register the return value as a bean within a BeanFactory. By default, the bean name will be the same as the method name (see bean naming for details on how to customize this behavior). The following is a simple example of a @Bean method declaration:
+```java
+@Configuration
+public class AppConfig {
+    @Bean
+    public TransferService transferService() {
+        return new TransferServiceImpl();
+    }
+}
+```
+For comparison sake, the configuration above is exactly equivalent to the following Spring XML:
+```xml
+<beans>
+    <bean name="transferService" class="com.acme.TransferServiceImpl"/>
+</beans>
+```
+             
 #### Bean Names
 
 While a name attribute is available, the default strategy fordetermining the name of a bean is to use the name of the @Bean method.This is convenient and intuitive, but if explicit naming is desired, the name attribute (or its alias value) may be used. Also notethat name accepts an array of Strings, allowing for multiple names(i.e. a primary bean name plus one or more aliases) for a single bean.
