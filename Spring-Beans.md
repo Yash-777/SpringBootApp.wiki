@@ -10,12 +10,12 @@ Bean definition contains the information called configuration metadata, which is
 Spring IoC container is totally decoupled from the format in which this configuration metadata is actually written. Following are the three important methods to provide configuration metadata to the Spring Container −
 
  * XML based configuration file.
- * Annotation-based configuration
- * Java-based configuration
+ * Annotation-based configuration <sup>[spring 3.0](https://docs.spring.io/spring/docs/3.0.0.M3/reference/html/ch04s11.html)</sup>
+ * Java-based configuration <sup>[YouTube](https://youtu.be/kTseLY5e8i4)</sup>
 
 ---
 
-XML based configuration file.
+#### XML based configuration file.
 
 ```xml
 <?xml version = "1.0" encoding = "UTF-8"?>
@@ -42,7 +42,49 @@ XML based configuration file.
 
 ---
 
-Java-based configuration
+#### Annotation-based configuration <sup>Started from Spring 2.5</sup>
+
+
+---
+
+#### Spring Java-based configuration
+
+It contains `web.xml` file but we will configure all the configuration using annotations.
+
+```java
+// Java Configuration
+@Configuration
+@EnableWebMvc
+@ComponentScan(value = {"com.github.yash777"})
+@EnableAutoConfiguration
+@Deprecated
+public class MvcConfig_ApplicationContext extends WebMvcConfigurerAdapter {
+
+}
+
+// Dispatcher Servlet
+public class MyFrontController_DispatcherServlet extends AbstractAnnotationConfigDispatcherServletInitializer {
+
+    @Deprecated
+    @Override
+    protected Class<?>[] getRootConfigClasses() {
+        return new Class[] { MvcConfig_ApplicationContext.class };
+    }
+
+    @Override
+    protected Class<?>[] getServletConfigClasses() {
+        return null;
+    }
+
+    @Override
+    protected String[] getServletMappings() {
+        return new String[] { "/" };
+    }
+
+}
+```
+
+Spring Boot Java-based configuration
 
 To declare a bean, simply annotate a method with the @Bean annotation. When JavaConfig encounters such a method, it will execute that method and register the return value as a bean within a BeanFactory. By default, the bean name will be the same as the method name
 
@@ -73,3 +115,4 @@ public class AppConfig {
     }
 }
 ```
+
