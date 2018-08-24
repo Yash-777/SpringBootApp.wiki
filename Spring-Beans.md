@@ -42,14 +42,14 @@ Spring IoC container is totally decoupled from the format in which this configur
 
 ---
 
-#### Annotation-based configuration <sup>Started from Spring 2.5</sup>
+#### Annotation-based configuration <sup>Started from Spring 2.5,  [guru.com](https://springframework.guru/spring-framework-annotations/)</sup>
 
 
 ---
 
-#### Spring Java-based configuration
+#### Spring [Java-based container configuration](https://docs.spring.io/spring/docs/4.0.5.RELEASE/spring-framework-reference/htmlsingle/#beans-java-instantiating-container-web) <sup>[StackPost](https://stackoverflow.com/q/22315672/5081877), Interface [WebApplicationInitializer](https://docs.spring.io/spring/docs/3.1.x/javadoc-api/org/springframework/web/WebApplicationInitializer.html)</sup>
 
-It contains `web.xml` file but we will configure all the configuration using annotations.
+It contains `web.xml` file but we will configure all the configuration using annotations. <sup>[JavaConfigWebApplicationContext](https://docs.spring.io/spring-javaconfig/docs/1.0.0.m3/reference/html/developing-web-applications.html)</sup>
 
 ```java
 // Java Configuration
@@ -59,7 +59,12 @@ It contains `web.xml` file but we will configure all the configuration using ann
 @EnableAutoConfiguration
 @Deprecated
 public class MvcConfig_ApplicationContext extends WebMvcConfigurerAdapter {
-
+/*
+Since 3.2
+AbstractAnnotationConfigDispatcherServletInitializer extends
+AbstractDispatcherServletInitializer extends
+AbstractContextLoaderInitializer implements WebApplicationInitializer
+*/
 }
 
 // Dispatcher Servlet
