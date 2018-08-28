@@ -6,6 +6,190 @@ From Stack [Post](https://stackoverflow.com/a/49443630/5081877)
 | :--: | :--: |
 | ![](https://i.stack.imgur.com/UugO2.jpg) | ![](https://i.stack.imgur.com/kpxyA.jpg) |
 
+---
+
+```java
+public class Message {
+   private String message;
+
+   public void setMessage(String message){
+      this.message  = message;
+   }
+   public void getMessage(){
+      System.out.println("Your Message : " + message);
+   }
+}
+```
+
+#### XmlWebApplicationContext
+
+```xml
+<web-app>
+  <context-param>
+    <param-name>contextConfigLocation</param-name>
+    <param-value>
+      /WEB-INF/Spring-servlet.xml
+    </param-value>
+    <param-value>classpath:/webApplicationContext/*.xml</param-value>
+  </context-param>
+
+  <!-- http://docs.spring.io/spring/docs/2.5.6/reference/mvc.html -->
+  <!-- @Autowire or load time beans-object creation, we need to use this listener. 
+    this listener will activate when the bean object is creating and the required 
+    values will supply to it. start up a Spring root application context via 
+    its ContextLoaderListener, and access it via its ServletContext attribute -->
+  <listener>
+    <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+  </listener>
+
+  <servlet>
+    <servlet-name>Spring</servlet-name>
+    <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+    <load-on-startup>1</load-on-startup>
+  </servlet>
+  <!-- Try calling your controllers with a different extension (*.do for example 
+    - where * is the WildCard). *.do matches anything that ends in .do, for example, 
+    /foo.do, /foo/bar.do. *.do | / -->
+  <servlet-mapping>
+    <servlet-name>Spring</servlet-name>
+    <url-pattern>/</url-pattern>
+  </servlet-mapping>
+</web-app>
+
+<!-- applicationcontext.xml -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+  xsi:schemaLocation="http://www.springframework.org/schema/beans
+  http://www.springframework.org/schema/beans/spring-beans-3.0.xsd">
+  
+  <bean id="beanXMLID" class="com.github.pojo.Message">
+    <property name="message" value="Hello World!"/>
+  </bean>
+</beans>
+
+```
+
+```java
+public class MainApp {
+   public static void main(String[] args) {
+      ApplicationContext ctx = 
+         new ClassPathXmlApplicationContext("applicationContext.xml");
+      // instantiate our bean object from the application context
+      Message obj = (Message) ctx.getBean("beanXMLID");
+      obj.getMessage();
+   }
+}
+```
+
+#### [AnnotationConfigWebApplicationContext](https://docs.spring.io/spring/docs/4.0.5.RELEASE/spring-framework-reference/htmlsingle/#beans-java-instantiating-container-web)
+
+Web MVC Application
+```xml
+<web-app>
+    <!-- Configure ContextLoaderListener to use AnnotationConfigWebApplicationContext
+        instead of the default XmlWebApplicationContext -->
+    <context-param>
+        <param-name>contextClass</param-name>
+        <param-value>
+            org.springframework.web.context.support.AnnotationConfigWebApplicationContext
+        </param-value>
+    </context-param>
+
+    <!-- Configuration locations must consist of one or more comma- or space-delimited
+        fully-qualified @Configuration classes. Fully-qualified packages may also be
+        specified for component-scanning -->
+    <context-param>
+        <param-name>contextConfigLocation</param-name>
+        <param-value>com.acme.AppConfig</param-value>
+    </context-param>
+
+    <!-- Bootstrap the root application context as usual using ContextLoaderListener -->
+    <listener>
+        <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+    </listener>
+
+    <!-- Declare a Spring MVC DispatcherServlet as usual -->
+    <servlet>
+        <servlet-name>dispatcher</servlet-name>
+        <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+        <!-- Configure DispatcherServlet to use AnnotationConfigWebApplicationContext
+            instead of the default XmlWebApplicationContext -->
+        <init-param>
+            <param-name>contextClass</param-name>
+            <param-value>
+                org.springframework.web.context.support.AnnotationConfigWebApplicationContext
+            </param-value>
+        </init-param>
+        <!-- Again, config locations must consist of one or more comma- or space-delimited
+            and fully-qualified @Configuration classes -->
+        <init-param>
+            <param-name>contextConfigLocation</param-name>
+            <param-value>com.acme.web.MvcConfig</param-value>
+        </init-param>
+    </servlet>
+
+    <!-- map all requests for /app/* to the dispatcher servlet -->
+    <servlet-mapping>
+        <servlet-name>dispatcher</servlet-name>
+        <url-pattern>/app/*</url-pattern>
+    </servlet-mapping>
+</web-app>
+```
+Stand Alone Application « _The Message bean is decorated with the @Component annotation. Such classes are auto-detected by Spring. `With the @ComponentScan annotation we tell Spring where to look for components.`_
+
+```java
+@Component
+public class Message { ... }
+
+@ComponentScan(basePackages = "com.github")
+public class MainApp {
+   public static void main(String[] args) {
+      ApplicationContext ctx = 
+         new AnnotationConfigApplicationContext(MessageConfig.class);
+   
+      Message obj = ctx.getBean(Message.class);
+      obj.setMessage("Hello World!");
+      obj.getMessage();
+   }
+}
+
+@Configuration
+public class MessageConfig {
+   @Bean 
+   public Message message(){
+      return new Message();
+   }
+}
+```
+
+#### [WebApplicationInitializer](https://docs.spring.io/spring/docs/3.1.x/javadoc-api/org/springframework/web/WebApplicationInitializer.html)
+
+```java
+public class MyWebAppInitializer implements WebApplicationInitializer {
+
+ @Override
+ public void onStartup(ServletContext container) {
+  // Create the 'root' Spring application context
+  AnnotationConfigWebApplicationContext rootContext =
+                       new AnnotationConfigWebApplicationContext();
+  rootContext.register(WebSpringConfig.class);
+
+  // Manage the lifecycle of the root application context
+  container.addListener(new ContextLoaderListener(rootContext));
+
+  // Create the dispatcher servlet's Spring application context
+  AnnotationConfigWebApplicationContext dispatcherContext =
+                     new AnnotationConfigWebApplicationContext();
+  dispatcherContext.register(DispatcherConfig.class);
+
+  // Register and map the dispatcher servlet
+  ServletRegistration.Dynamic dispatcher =
+    container.addServlet("dispatcher", new DispatcherServlet(dispatcherContext));
+    dispatcher.setLoadOnStartup(1);
+    dispatcher.addMapping("/");
+  }
+}
+```
 
 ---
 
