@@ -1,9 +1,13 @@
-Spring Core Container – This layer is basically the core of Spring Framework. It contains the following modules :
- * Spring Core, Spring Bean, SpEL (Spring Expression Language), Spring Context 
-
 > How many types of **IOC containers** are there in spring?
+
  * **BeanFactory**: _BeanFactory is like a factory class that contains a collection of beans. It instantiates the bean whenever asked for by clients_.
  * **ApplicationContext**: _The ApplicationContext interface is built on top of the BeanFactory interface. It provides some extra functionality on top BeanFactory_.
+
+```java
+BeanFactory factory = new XmlBeanFactory(new ClassPathResource("applicationContext.xml"));
+
+ApplicationContext context = new ClassPathXmlApplicationContext("applicationContext.xml");
+```
 
 | BeanFactory | ApplicationContext |
 | :-- | :-- |
@@ -70,3 +74,12 @@ The last three are available only if the users use a web-aware ApplicationContex
 **@RequestMapping** annotation is used for mapping a particular HTTP request method to a specific class/ method in controller that will be handling the respective request. This annotation can be applied at both levels:
  * Class level : Maps the URL of the request
  * Method level: Maps the URL as well as HTTP request method
+
+> What are the different components of a Spring application?
+A Spring application, generally consists of following components:
+
+ * Interface: It defines the functions.
+ * Bean class: It contains properties, its setter and getter methods, functions etc.
+ * Aspect Oriented Programming (AOP): Provides the functionality of cross-cutting concerns.
+ * Bean Configuration File: Contains the information of classes and how to configure them.
+ * User program: It uses the function.
