@@ -16,9 +16,11 @@ Several implementations of the `ApplicationContext` interface are supplied out-o
 
 ```java
 BeanFactory factory = new XmlBeanFactory(new ClassPathResource("applicationContext.xml"));
+                    //new XmlBeanFactory(new FileSystemResource("C:/applicationContext.xml"));
 SpringBean bean1 = factory.getBean("beanId_constructor", SpringBean.class);
 
 ApplicationContext context = new ClassPathXmlApplicationContext("applicationContext.xml");
+                          // new FileSystemXmlApplicationContext(new String[] {"C:/services.xml", "C:/daos.xml"});
 SpringBean bean2 = context.getBean("beanId_setter", SpringBean.class);
 ```
 
@@ -74,9 +76,23 @@ Configuration metadata can be provided to Spring container in following ways:
           <property name="name" value="Yash" />
       </bean>
       ```
+      > Spring 2.0 [MVC controller configuration example](http://www.mkyong.com/spring-mvc/spring-mvc-hello-world-example/)
+    ```java
+    // web.xml DispatcherServlet « url-pattern [*.htm]
+    // <bean name="/welcome.htm" class="com.github.yash777.HelloWorldController" />
+    public class HelloWorldController extends AbstractController {
+        @Override
+        protected ModelAndView handleRequestInternal(request, response) throws Exception {
+            ModelAndView model = new ModelAndView("viewPage");
+            model.addObject("msg", "hello world");
+            return model;
+        }
+    }
+    ```
 
- 2) **Annotation-Based configuration**: Instead of using XML to describe a bean wiring, you can configure the bean into the component class itself by using annotations on the relevant class, method, or field declaration. By default, annotation wiring is not turned on in the Spring container. So, you need to enable it in your Spring configuration file before using it. 
-   For example:
+ 2) [**Annotation-Based configuration**](https://docs.spring.io/spring/docs/3.2.x/spring-framework-reference/html/beans.html#beans-annotation-config): Spring 2.5 introduced support for annotation-based configuration metadata.<br />
+      Instead of using XML to describe a bean wiring, you can configure the bean into the component class itself by using annotations on the relevant class, method, or field declaration. By default, annotation wiring is not turned on in the Spring container. So, you need to enable it in your Spring configuration file before using it. 
+    <br />For example: <kbd>@Autowired</kbd> [`/schema/context`](http://www.springframework.org/schema/context/) [`@Autowired(required=true)`](https://github.com/Yash-777/SpringBootApp/wiki/Home#autowiredrequiredtrue)
 
       ```xml
       <beans>
@@ -84,29 +100,72 @@ Configuration metadata can be provided to Spring container in following ways:
       <!-- bean definitions go here -->
       </beans>
       ```
+     > Annotation injection is performed before XML injection, thus the latter configuration will override the former for properties wired through both approaches. <br />
+     > `<context:annotation-config/>` only looks for annotations on beans in the same application context in which it is defined. This means that, if you put `<context:annotation-config/>` in a `WebApplicationContext` for a DispatcherServlet, it only checks for `@Autowired` beans in your controllers, and not your services.
 
- 3) **Java-based configuration**: The key features in Spring Framework’s new Java-configuration support are @Configuration annotated classes and @Bean annotated methods. 
-    1. @Bean annotation plays the same role as the <bean/> element. 
-    2. @Configuration classes allows to define inter-bean dependencies by simply calling other @Bean methods in the same class.
-  For example:
+     `@Repository`, `@Service`, and `@Controller` are specializations of `@Component` for more specific use cases, for example, in the persistence, service, and presentation layers, respectively. 
+
+    ```java
+    // web.xml DispatcherServlet « url-pattern [*.htm]
+    @Controller
+    public class HelloWorldController {
+        @RequestMapping(value = "/welcome", method = RequestMethod.GET )
+        protected ModelAndView handleRequestInternal( Model model ) throws Exception {
+            ModelAndView mav = new ModelAndView();
+            mav.setViewName("viewPage");
+            mav.addObject("msg", "hello world");
+            return mav;
+        }
+    }
+    ```
+
+     > The use of `<context:component-scan>` implicitly enables the functionality of `<context:annotation-config>`. There is usually no need to include the `<context:annotation-config>` element when using `<context:component-scan>`.
+
+      ```xml
+      <context:component-scan base-package="org.example"/>
+      ```
+      > [Using filters to customize scanning](https://docs.spring.io/spring/docs/3.2.x/spring-framework-reference/html/beans.html#beans-scanning-filters) You can also disable the default filters by providing **`use-default-filters="false"`** as an attribute of the <component-scan/> element. This will in effect disable automatic detection of classes annotated with `@Component, @Repository, @Service, or @Controller`.
+
+ 3) [**Java-based configuration**](https://docs.spring.io/spring/docs/3.2.x/spring-framework-reference/html/beans.html#beans-java): Starting with Spring 3.0, many features provided by the Spring JavaConfig project became part of the core Spring Framework. Thus you can define beans external to your application classes by using Java rather than XML files. To use these new features, see the <kbd>@Configuration</kbd>, <kbd>@Bean</kbd>, <kbd>@Import</kbd> and <kbd>@DependsOn</kbd> annotations.
+    <br />The key features in Spring Framework’s new Java-configuration support are @Configuration annotated classes and @Bean annotated methods. 
+    1. **@Bean** annotation plays the same role as the `<bean/>` element. 
+    2. **@Configuration** classes allows to define inter-bean dependencies by simply calling other @Bean methods in the same class.
+   <br />For example:
 
       ```java
       @Configuration
-      public class StudentConfig { 
-        @Bean
-        public StudentBean myStudent() {
-           return new StudentBean();
-        }
+      public class AppConfig {
+            @Bean(name="S1")
+            public MyService Service1() {
+                  MyService s1 = new MyService();
+                  s1.setId(10);
+                  return s1;
+            }
       }
       ```
+      [AnnotationConfigApplicationContext](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/context/annotation/AnnotationConfigApplicationContext.html) « Standalone application context, accepting annotated classes as input - in particular `@Configuration-annotated` classes.
+
+      ```java
+      AnnotationConfigApplicationContext ctx = new AnnotationConfigApplicationContext();
+      ctx.scan("com.github.yash777.configurations"); // For all @Configuration-annotated classes
+      ctx.register(AppConfig.class); // @Configuration class to load by container
+
+      ctx.registerShutdownHook();
+
+      ctx.refresh();
+      MyService myService = ctx.getBean("S1", MyService.class);
+      myService.displayID();
+      ```
+
+      > Spring configuration consists of at least one and typically more than one bean definition that the container must manage. XML-based configuration metadata shows these beans configured as `<bean/>` elements inside a top-level `<beans/>` element.
 
 The Spring Framework supports five scopes. They are:
 
- * Singleton: This provides scope for the bean definition to single instance per Spring IoC container.
- * Prototype: This provides scope for a single bean definition to have any number of object instances.
- * Request: This provides scope for a bean definition to an HTTP-request.
- * Session: This provides scope for a bean definition to an HTTP-session.
- * Global-session: This provides scope for a bean definition to an Global HTTP-session.
+ * **Singleton**: This provides scope for the bean definition to single instance per Spring IoC container.
+ * **Prototype**: This provides scope for a single bean definition to have any number of object instances.
+ * **Request**: This provides scope for a bean definition to an HTTP-request.
+ * **Session**: This provides scope for a bean definition to an HTTP-session.
+ * **Global**-session: This provides scope for a bean definition to an Global HTTP-session.
 
 The last three are available only if the users use a web-aware ApplicationContext.
 
@@ -126,3 +185,59 @@ A Spring application, generally consists of following components:
  * Aspect Oriented Programming (AOP): Provides the functionality of cross-cutting concerns.
  * Bean Configuration File: Contains the information of classes and how to configure them.
  * User program: It uses the function.
+
+---
+
+#### `@Autowired(required=true)`
+
+```java
+@Autowired(required=false)
+public Hello_ScopeTest(String name) {
+	this.name=name;
+	System.out.println("Hello_ScopeTest(name) constructor called ");
+}
+/*
+org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name
+ 'h2' defined in class path resource [applicationContext.xml]:
+ Unsatisfied dependency expressed through constructor argument with index 0 of type [java.lang.String]:
+ : No qualifying bean of type [java.lang.String] found for dependency: expected at
+ least 1 bean which qualifies as autowire candidate for this dependency. Dependency annotations: {}; nested exception is 
+ org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type [java.lang.String] found for 
+ dependency: expected at least 1 bean which qualifies as autowire candidate for this dependency.
+ Dependency annotations: {}
+*/
+
+@Autowired(required=true)
+String name;
+/*
+INFO: Loading XML bean definitions from class path resource [applicationContext.xml]
+Hello_ScopeTest(name) constructor called 
+Oct 25, 2018 12:15:19 PM org.springframework.context.support.ClassPathXmlApplicationContext refresh
+WARNING: Exception encountered during context initialization - cancelling refresh attempt
+
+org.springframework.beans.factory.BeanCreationException:
+Error creating bean with name 'h1': Injection of autowired dependencies failed; nested exception is 
+org.springframework.beans.factory.BeanCreationException: Could not autowire field: 
+java.lang.String com.github.yash777.standalone.Hello_ScopeTest.name; nested exception is 
+org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type [java.lang.String] found for 
+dependency: expected at least 1 bean which qualifies as autowire candidate for this dependency.
+Dependency annotations: {@org.springframework.beans.factory.annotation.Autowired(required=true)}
+*/
+```
+
+Spring 3.0 XSD Configuration « [PropertyPlaceholderConfigurer](https://docs.spring.io/spring/docs/3.0.x/javadoc-api/org/springframework/beans/factory/config/PropertyPlaceholderConfigurer.html)
+```xml
+<context:property-placeholder location="classpath:db.properties,app.properties" />
+<!-- OR -->
+<bean id="propertyConfigurer" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+<property name="locations">
+	<list value-type="org.springframework.core.io.Resource">
+		<value>classpath:config.properties</value>
+		<value>classpath:mongo.properties</value>
+		<value>classpath:mail.properties</value>
+	</list>
+</property>
+<property name="ignoreResourceNotFound" value="true"/>
+</bean>
+```
+
