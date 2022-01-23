@@ -67,11 +67,18 @@ verify(one_mockedList).clear();
 
 ---
 
+#### Mockito Annotations
+
+ * @Mock
+ * @InjectMocks
+ * @RunWith(MockitoJUnitRunner.class)
+ * @Captor
+
 ```java
 @RunWith(MockitoJUnitRunner.class)
 public class BusinessServicesMockTest {
 
-  @Mock
+  @org.mockito.Mockito.Mock
   DataRepository dataRepositoryMock;
 
   @InjectMocks
