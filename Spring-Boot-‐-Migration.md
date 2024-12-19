@@ -1,4 +1,21 @@
+
+---------------
+
 > [XML Formatter](https://www.freeformatter.com/xml-formatter.html#before-output), [textcompare xml](https://www.textcompare.org/xml/)
+
+```java
+public class FindClassBelongsToJarFile {
+  public static void main(String[] args) {
+    Class<?> klass = java.lang.String.class;
+    findJarFile(klass);
+  }
+  public static String findJarFile(Class<?> klass) {
+    java.net.URL jarLocation = klass.getResource('/' + klass.getName().replace('.', '/') + ".class");
+    System.out.println("jarLocation:"+jarLocation);
+    return jarLocation.toString();
+  }
+}
+```
 
 #### [Spring Boot Starter Parent](https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-parent) 
 
@@ -13,7 +30,7 @@ Java Version Compatibility:
 | :-- | -- | -- | -- |
 | Spring Framework<br/>spring-framework.version | 5.3.18 | 5.3.31<br/>[spring-framework-bom-5.3.31](https://repo1.maven.org/maven2/org/springframework/spring-framework-bom/5.3.31/spring-framework-bom-5.3.31.pom)<br/> » org.springframework:spring-jdbc<br/> » org.springframework:spring-tx | 6.1.1 |
 | Spring Data JPA<br/><br/>Hibernate » org.hibernate | spring-data-jpa:2.6.x<br/><br/>hibernate-core » 5.6.7.Final |  <br/><br/>5.6.15.Final | spring-data-jpa:3.2.x<br/><br/>hibernate-core » 6.3.1.Final |
-| Spring Security | spring-security-core:5.6.2 |  5.7.11  | spring-security-core:6.2.0 |
+| Spring Security | spring-security-core:5.6.2 |  [org.springframework.security](https://mvnrepository.com/artifact/org.springframework.security) <br/>» [spring-security-bom](https://mvnrepository.com/artifact/org.springframework.security/spring-security-bom) <br/>» 5.7.11<br/>`spring-security-oauth2-client`<br/>`spring-security-oauth2-jose`  | spring-security-core:6.2.0 |
 | Jackson | Updated versions    | | Updated versions, Jakarta compatible |
 | Apache Commons Codec<br/>CryptoServiceBase64<br/>Password encode/decode | 1.15 |    | 1.16.0 |
 
@@ -28,11 +45,185 @@ Java Version Compatibility:
 | JavaMail/Jakarta API JAR | javax.mail » javax.mail-api<br/>» [1.6.2](https://mvnrepository.com/artifact/javax.mail/javax.mail-api/1.6.2) | jakarta.mail » jakarta.mail-api<br/>» [2.1.2](https://mvnrepository.com/artifact/jakarta.mail/jakarta.mail-api/2.1.2) |
 |  | com.sun.mail » javax.mail<br/>» [1.6.2](https://mvnrepository.com/artifact/com.sun.mail/javax.mail/1.6.2)<br/><br/>com.sun.mail » jakarta.mail<br/>» [1.6.7](https://mvnrepository.com/artifact/com.sun.mail/jakarta.mail/1.6.7) | - |
 
+----
+----
 
-| Hibernate ORM | Spring Boot 2.x.X | Spring Boot 3.2.0
-| -- | -- | -- |
-| org.hibernate<br/>» hibernate-core | 5.6.7.Final | 6.3.1.Final |
-| org.hibernate<br/>» hibernate-ehcache | 5.6.7.Final | - |
+When migrating from Spring Boot 2.x to Spring Boot 3.x, particularly in relation to Hibernate, there are several key changes. These changes primarily align with the updates to Spring Framework 6 and Java 17 (as Spring Boot 3.x requires JDK 17 or later). Additionally, Hibernate 6.x is the default persistence provider in Spring Boot 3.x, and there are changes to the way JPA and Hibernate are integrated and configured.
+
+| Hibernate ORM | Spring Boot 2.x.X | Spring Boot 3.2.0 | Spring Boot 3.3.3 |
+| -- | -- | -- | -- |
+| org.hibernate<br/>» hibernate-core | 5.6.7.Final | 6.3.1.Final |  |
+| org.hibernate<br/>» hibernate-ehcache | 5.6.7.Final | - | - |
+
+
+> Hibernate Core Changes, When migrating from Hibernate `5.x` to Hibernate `6.x` (`JPA 2.x to JPA 3.x` with the switch from `javax to jakarta`)
+
+<details>
+  <summary>Namespace Change <code>(javax to jakarta)</code> from Hibernate 5.x to 6.x</summary>
+
+Namespace Change (javax to jakarta)
+
+ * In JPA 2.x (javax namespace), the annotations like @Entity, @ManyToMany, @OneToMany, etc., were part of the javax.persistence package.
+ * Starting with Jakarta EE 9, all the JPA annotations moved to the jakarta.persistence namespace. Therefore, if you are migrating to Hibernate 6.x (which implements JPA 3.x), you need to switch your imports from javax.persistence to jakarta.persistence.
+
+```
+import javax.persistence.   ->   import jakarta.persistence.
+@javax.persistence.         ->   @jakarta.persistence.
+import javax.transaction.   ->   import jakarta.transaction.
+
+javax.sql.DataSource  (Not changed)
+javax.persistence.EntityManager -> jakarta.persistence.EntityManager
+javax.persistence.Entity        -> jakarta.persistence.Entity
+```
+
+</details>
+
+<details>
+  <summary>Change on Relationship <code>'@ManyToMany' and is directly annotated '@JoinColumn' (specify '@JoinColumn' inside '@JoinTable' or '@CollectionTable')</code></summary>
+
+When migrating from Hibernate `5.x` to Hibernate `6.x` (`JPA 2.x to JPA 3.x` with the switch from `javax to jakarta`), consider the following:
+
+ * **Update imports**: Change from `javax.persistence` to `jakarta.persistence` throughout your project.
+ * **Check entity mappings**: Ensure @ManyToMany relationships are correctly mapped and that any custom @JoinTable or @JoinColumn configurations still work as expected.
+
+> Fetching Strategies:
+
+ * fetch operations on `@ManyToMany` associations, especially when using `LAZY or EAGER` loading, may have changed subtly in Hibernate 6.x, offering more fine-grained control over fetching strategies.
+ * The default fetch type for a `@ManyToMany` relationship is still `LAZY` unless explicitly specified as `EAGER`.
+
+The primary change when moving from Hibernate 5.x to 6.x in terms of `@ManyToMany` relationships is the switch from `javax.persistence` to `jakarta.persistence` annotations due to the **JPA 3.0** specification change (Jakarta EE). However, the underlying functionality for mapping and querying many-to-many relationships remains largely the same, with some enhancements and internal optimizations in Hibernate 6.x.
+
+Key things to remember:
+ * Change your imports to `jakarta.persistence`.
+ * Ensure that `@ManyToMany` relationships use `@JoinTable and @JoinColumn` correctly.
+ * Hibernate 6.x introduces improvements, but your relationship mappings will likely remain compatible.
+
+```
+Hibernate 6.x Below code leads to error:
+@jakarta.persistence.ManyToMany
+@jakarta.persistence.JoinColumn(name="address_Id")
+
+Property 'com.yash.db.entities.User.address' is a '@ManyToMany' and is directly annotated '@JoinColumn' 
+   (specify '@JoinColumn' inside '@JoinTable' or '@CollectionTable')
+```
+
+> Example of @ManyToMany Relationship in Hibernate **6.x** (`Jakarta Persistence`)
+
+User Entity (Owning side of the relationship)
+```java
+import jakarta.persistence.*;
+import java.util.List;
+
+@Entity
+public class User {
+
+    @Id
+    private Long id;
+    private String name;
+
+    // Many-to-many relationship with Address
+    @ManyToMany
+    @JoinTable(
+        name = "user_address", // Join table name
+        joinColumns = @JoinColumn(name = "user_id"), // Foreign key column for the owning entity (User)
+        inverseJoinColumns = @JoinColumn(name = "address_id") // Foreign key column for the inverse entity (Address)
+    )
+    private List<Address> addresses;
+
+    // Getters and setters
+}
+```
+Address Entity (Inverse side of the relationship) : In the Address entity, you typically don't need to define the @ManyToMany relationship again because it's already defined on the User side. However, if you want to specify it explicitly on the Address entity as well (optional), you can do so:
+
+```java
+import jakarta.persistence.*;
+
+@Entity
+public class Address {
+
+    @Id
+    private Long id;
+    private String street;
+    private String city;
+
+    // Many-to-many relationship with User
+    @ManyToMany(mappedBy = "addresses") // Refers to the "addresses" field in the User entity
+    private List<User> users;
+
+    // Getters and setters
+}
+```
+
+</details>
+
+
+<details>
+  <summary>Dialects and Database Compatibility - Key Changes in <code>hibernate.dialect</code> from Hibernate 5.x to 6.x</summary>
+
+When upgrading from Hibernate 5.x to Hibernate 6.x, one of the key changes involves the hibernate.dialect property, which specifies the dialect Hibernate uses to communicate with the underlying database.
+
+```properties
+# LocalContainerEntityManagerFactoryBean -> HibernateJpaVendorAdapter
+#spring.jpa.properties.hibernate.dialect= org.hibernate.dialect.MySQLDialect
+spring.jpa.properties.hibernate.dialect = org.hibernate.dialect.MySQL8Dialect
+spring.jpa.database-platform = org.hibernate.dialect.MySQL8Dialect
+spring.jpa.hibernate.ddl-auto = update
+hibernate.hbm2ddl.auto = update
+#hibernate.hbm2ddl.auto=validate
+```
+
+Dialect Changes: Here’s a summary of the changes for the most common database dialects:
+
+| Database | Hibernate 5.x Dialect | Hibernate 6.x Dialect |
+| :-- | :-- | :-- |
+| MySQL | org.hibernate.dialect.MySQLDialect | org.hibernate.dialect.MySQL8Dialect | 
+| PostgreSQL | org.hibernate.dialect.PostgreSQLDialect | org.hibernate.dialect.PostgreSQL95Dialect | 
+| Oracle | org.hibernate.dialect.Oracle12cDialect | org.hibernate.dialect.Oracle12cDialect (no change) | 
+| SQL Server | org.hibernate.dialect.SQLServer2012Dialect | org.hibernate.dialect.SQLServerDialect | 
+
+Common Dialect Changes in Hibernate 6.x:
+
+ * **MySQL**: The MySQLDialect in Hibernate 5.x is replaced by MySQL8Dialect in Hibernate 6.x. This change accommodates the new features and capabilities introduced in MySQL 8, _such as JSON support and changes in the SQL syntax_.
+
+ * **PostgreSQL**: The PostgreSQLDialect in Hibernate 5.x is replaced by PostgreSQL95Dialect in Hibernate 6.x. This is mainly to reflect the changes in PostgreSQL's SQL features after version 9.5, which introduced a number of advanced capabilities.
+
+ * **SQL Server**: The SQL Server dialect changes are relatively minor, but it’s still worth updating to the latest version (SQLServerDialect) in Hibernate 6.x.
+
+```
+Caused by: java.lang.ClassNotFoundException: Could not load requested class : org.hibernate.dialect.MySQL5Dialect
+	at org.hibernate.boot.registry.classloading.internal.AggregatedClassLoader.findClass(AggregatedClassLoader.java:216)
+            ~[hibernate-core-6.5.2.Final.jar:6.5.2.Final]
+
+Caused by: java.lang.ClassNotFoundException: Could not load requested class : org.hibernate.dialect.MySQL5Dialect
+```
+
+```java
+static String entitiesPackage = "com.yash.db.entities";
+@Bean @Primary
+public LocalContainerEntityManagerFactoryBean rdbmsEntityManager() {
+    System.out.println("Creating rdbmsEntityManager Bean......................");
+    LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
+    em.setDataSource( getHikariCP() );
+    em.setPackagesToScan( entitiesPackage );
+    HibernateJpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
+    em.setJpaVendorAdapter(vendorAdapter);
+    HashMap<String, Object> properties = new HashMap<>();
+    /*
+Caused by: java.lang.ClassNotFoundException: Could not load requested class : org.hibernate.dialect.MySQL5Dialect
+//properties.put("hibernate.dialect", "org.hibernate.dialect.MySQL5Dialect");
+     */
+    properties.put("hibernate.dialect", "org.hibernate.dialect.MySQL8Dialect");
+    properties.put("hibernate.hbm2ddl.auto", "update");
+    properties.put("hibernate.show_sql", "true");
+    em.setJpaPropertyMap(properties);
+    return em;
+}
+```
+
+</details>
+
+----
+----
 
 This artifact was moved to:
 | From | To |
@@ -42,6 +233,8 @@ This artifact was moved to:
 | [MySQL Connector Java](https://mvnrepository.com/artifact/mysql/mysql-connector-java)<br/>mysql » mysql-connector-java  `8.0.28` | [MySQL Connector/J](https://mvnrepository.com/artifact/com.mysql/mysql-connector-j)<br/>com.mysql » mysql-connector-j `8.0.33`/`8.3.0` |
 | [Group: QueryDSL](https://mvnrepository.com/artifact/com.querydsl)<br/>`com.querydsl` » querydsl-jpa<br/>`com.querydsl` » querydsl-apt | [Group: Mysema QueryDSL](https://mvnrepository.com/artifact/com.mysema.querydsl)<br/>com.mysema.querydsl » querydsl-jpa<br/>com.mysema.querydsl » querydsl-apt |
 | org.springframework.security.oauth » spring-security-oauth2<br/>`2.1.6.RELEASE` -> `2.5.2.RELEASE` | org.springframework.security » spring-security-oauth2-client <br/>[Spring Boot Starter OAuth2 Client](https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-oauth2-client) » [2.7.18](https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-oauth2-client/2.7.18) has [5.7.11](https://mvnrepository.com/artifact/org.springframework.security/spring-security-oauth2-client/5.7.11) |
+| [junit](https://mvnrepository.com/artifact/junit) » junit - Max [`4.13.2`](https://mvnrepository.com/artifact/junit/junit/4.13.2) | [org.junit.jupiter](https://mvnrepository.com/artifact/org.junit.jupiter) » junit-jupiter-api - [5.11.3](https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api/5.11.3)  |
+| [org.hamcrest](https://mvnrepository.com/artifact/org.hamcrest) » hamcrest-all - 1.3<br/>A self-contained hamcrest jar containing all of the sub-modules in a single artifact. | [org.hamcrest](https://mvnrepository.com/artifact/org.hamcrest) » hamcrest 2.2 <br/>Core API and libraries of hamcrest matcher framework. |
 
 ----
 
@@ -71,9 +264,9 @@ The `javax.annotation API` version `1.3.2` has effectively been replaced with `j
 
 Spring Boot
 
-| `2.6.6` | `3.2.0` |
+| [Javax Annotation API](https://mvnrepository.com/artifact/javax.annotation/javax.annotation-api) » `2.6.6` | [Jakarta Annotations API](https://mvnrepository.com/artifact/jakarta.annotation/jakarta.annotation-api) » `3.2.0` |
 | :-- | :-- |
-| `Javax Annotation API` » [1.3.2](https://mvnrepository.com/artifact/javax.annotation/javax.annotation-api/1.3.2) | `jakarta.annotation » jakarta.annotation-api` [2.1.1](https://mvnrepository.com/artifact/jakarta.annotation/jakarta.annotation-api/2.1.1) |
+| `javax.annotation` »  `javax.annotation-api` » [1.3.2](https://mvnrepository.com/artifact/javax.annotation/javax.annotation-api/1.3.2) | `jakarta.annotation » jakarta.annotation-api` [2.1.1](https://mvnrepository.com/artifact/jakarta.annotation/jakarta.annotation-api/2.1.1) |
 
 > Code Changes: When migrating from Spring Boot 2.6.6 to 3.2.0, developers need to update their code to use the new jakarta.* imports instead of javax.*.
 
@@ -288,4 +481,60 @@ Caused by: java.lang.NoClassDefFoundError: javax/validation/ValidatorFactory
     </td>
   </tr>
 </table>
+
+----
+
 [org.springframework.security](https://mvnrepository.com/artifact/org.springframework.security) » [spring-security-oauth2-client](https://mvnrepository.com/artifact/org.springframework.security/spring-security-oauth2-client)
+
+```java
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+import org.springframework.context.annotation.Configuration;
+@Configuration
+public class WebConfig extends WebMvcConfigurerAdapter {
+    @Override
+    public void addViewControllers(ViewControllerRegistry registry) {
+        registry.addViewController("/home").setViewName("home");
+    }
+    
+    @Override
+    protected void configure2(HttpSecurity http) throws Exception {
+        String[] match = {"/inbound-job/**", "/register/**", "/password", "/reset/**", "/translation/**", "/login", "/country",
+            "/user/401", "/mock/**", "/actuator/**"};
+        http.csrf()
+            .disable()
+            .authorizeRequests() // authorizeHttpRequests
+                .antMatchers(match).permitAll() // Spring 6 - requestMatchers()
+                .anyRequest()
+                .authenticated()
+            .and()
+            .exceptionHandling()
+                .authenticationEntryPoint(authenticationEntryPoint)
+                .accessDeniedHandler(accessDeniedHandler)
+            .and()
+            .sessionManagement()
+                .maximumSessions(MAXIMUM_SESSIONS).maxSessionsPreventsLogin(false).expiredUrl("/user/401")
+                .sessionRegistry(sessionRegistry());
+        
+        http.addFilter(basicAuthenticationFilter()); // AuthenticationFilter
+        http.headers().frameOptions().sameOrigin();
+        http.headers().httpStrictTransportSecurity().requestMatcher(AnyRequestMatcher.INSTANCE).maxAgeInSeconds(MAX_AGE_SECONDS).includeSubDomains(true);
+        http.headers().addHeaderWriter(new StaticHeadersWriter("X-Content-Security-Policy","default-src 'self'"));
+    }
+    // Other customizations...
+    
+}
+```
+
+```java
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+    @Override
+    public void addViewControllers(ViewControllerRegistry registry) {
+        registry.addViewController("/home").setViewName("home");
+    }
+    // Other customizations...  
+}
+```
