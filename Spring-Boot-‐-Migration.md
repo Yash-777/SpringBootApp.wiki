@@ -52,9 +52,228 @@ When migrating from Spring Boot 2.x to Spring Boot 3.x, particularly in relation
 
 | Hibernate ORM | Spring Boot 2.x.X | Spring Boot 3.2.0 | Spring Boot 3.3.3 |
 | -- | -- | -- | -- |
-| org.hibernate<br/>» hibernate-core | 5.6.7.Final | 6.3.1.Final |  |
-| org.hibernate<br/>» hibernate-ehcache | 5.6.7.Final | - | - |
+| org.hibernate » hibernate-core | 5.6.7.Final | 6.3.1.Final |  |
+| org.hibernate » hibernate-ehcache<br/>Deprecate hibernate-ehcache module as it is using Ehcache 2 as its back-end, which is deprecated itself in favor of Ehcache 3. | 5.6.7.Final | [Depricated](https://hibernate.atlassian.net/browse/HHH-12441) | Deprecate |
 
+
+<details>
+  <summary>second-level cache <code>Ehcache 2 (hibernate-ehcache), Ehcache 3 (hibernate-jcache)</code></summary>
+
+A classic way to reduce the number of accesses to the database is to use a second-level cache, allowing data cached in memory to be shared between sessions.
+
+By nature, a second-level cache tends to undermine the ACID properties of transaction processing in a relational database. We don’t use a distributed transaction with two-phase commit to ensure that changes to the cache and database happen atomically. So a second-level cache is often by far the easiest way to improve the performance of a system, but only at the cost of making it much more difficult to reason about concurrency. And so the cache is a potential source of bugs which are difficult to isolate and reproduce.
+
+```properties
+hibernate.cache.use_second_level_cache = true
+hibernate.cache.use_query_cache = true
+```
+
+> [Hibernate 5.x doc](https://docs.jboss.org/hibernate/orm/5.6/userguide/html_single/Hibernate_User_Guide.html#caching) [`ehcache2.xml`](https://www.ehcache.org/documentation/2.8/integrations/hibernate.html#enable-second-level-cache-and-query-cache-settings)<sup>[Ref1](https://www.digitalocean.com/community/tutorials/hibernate-ehcache-hibernate-second-level-cache)</sup>
+
+```properties
+hibernate.cache.region.factory_class = org.hibernate.cache.ehcache.EhCacheRegionFactory
+net.sf.ehcache.configurationResourceName = ehcache2.xml
+```
+
+```xml
+<ehcache xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="ehcache.xsd" updateCheck="true"
+    monitoring="autodetect" dynamicConfig="true">
+
+    <diskStore path="java.io.tmpdir/ehcache" />
+
+    <defaultCache maxEntriesLocalHeap="10000" eternal="false"
+        timeToIdleSeconds="120" timeToLiveSeconds="120" diskSpoolBufferSizeMB="30"
+        maxEntriesLocalDisk="10000000" diskExpiryThreadIntervalSeconds="120"
+        memoryStoreEvictionPolicy="LRU" statistics="true">
+        <persistence strategy="localTempSwap" />
+    </defaultCache>
+
+    <cache name="com.yash.db.entities.Address" maxEntriesLocalHeap="10000" eternal="false"
+        timeToIdleSeconds="5" timeToLiveSeconds="10">
+        <persistence strategy="localTempSwap" />
+    </cache>
+
+    <cache name="org.hibernate.cache.internal.StandardQueryCache"
+        maxEntriesLocalHeap="5" eternal="false" timeToLiveSeconds="120">
+        <persistence strategy="localTempSwap" />
+    </cache>
+
+    <cache name="org.hibernate.cache.spi.UpdateTimestampsCache"
+        maxEntriesLocalHeap="5000" eternal="true">
+        <persistence strategy="localTempSwap" />
+    </cache>
+</ehcache>
+
+<!-- <?xml version="1.0" encoding="UTF-8"?>
+<ehcache>
+
+    <defaultCache 
+        maxElementsInMemory="10000" 
+        eternal="false" 
+        timeToIdleSeconds="600" 
+        timeToLiveSeconds="300" />
+
+    <cache 
+        name="com.yash.db.entities.Address"
+        maxElementsInMemory="10000" 
+        eternal="false" 
+        timeToIdleSeconds="300"
+        timeToLiveSeconds="600" 
+        overflowToDisk="true" />
+</ehcache> -->
+```
+
+----
+
+> [Hibernate 6.x doc](https://docs.jboss.org/hibernate/orm/6.5/introduction/html_single/Hibernate_Introduction.html#second-level-cache) `ehcache3-jsr107.xml` <sup>[HHH-12531](https://hibernate.atlassian.net/browse/HHH-12531), [HHH-12635](https://hibernate.atlassian.net/browse/HHH-12635) JCache XML</sup>
+
+```properties
+hibernate.cache.region.factory_class=org.hibernate.cache.jcache.internal.JCacheRegionFactory
+hibernate.javax.cache.provider=org.ehcache.jsr107.EhcacheCachingProvider
+hibernate.javax.cache.uri=ehcache3-jsr107.xml
+```
+
+
+```xml
+<<config
+    xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'
+    xmlns='http://www.ehcache.org/v3'
+    xmlns:jsr107='http://www.ehcache.org/v3/jsr107'
+    xsi:schemaLocation="
+        http://www.ehcache.org/v3 http://www.ehcache.org/schema/ehcache-core-3.5.xsd
+        http://www.ehcache.org/v3/jsr107 http://www.ehcache.org/schema/ehcache-107-ext-3.5.xsd">
+
+ <service>
+   <jsr107:defaults enable-management="true" enable-statistics="true"/>
+ </service>
+
+ <cache-template name="defaultCacheTemplate">
+    <expiry>    <tti unit="seconds">1800</tti>      </expiry>
+    <resources> <heap unit="entries">100000</heap>  </resources>
+ </cache-template>
+
+ <cache-template name="shortLivedDefaultCacheTemplate">
+    <expiry>    <tti unit="seconds">60</tti>        </expiry>
+    <resources> <heap unit="entries">1000000</heap> </resources>
+ </cache-template> 
+ 
+ <cache alias="default-query-results-region">
+    <expiry>    <tti unit="seconds">1200</tti>      </expiry>
+    <heap>1024</heap>
+ </cache>
+
+ <cache alias="default-update-timestamps-region">
+   <expiry>  <none />  </expiry>
+  <heap>4096</heap>
+ </cache>
+
+ <cache alias="org.hibernate.cache.spi.UpdateTimestampsCache">
+   <expiry>  <none />  </expiry>
+  <heap>4096</heap>
+ </cache>
+
+ <cache alias="com.yash.db.entities.Address" uses-template="defaultCacheTemplate"/>
+
+</config>
+```
+
+<details>
+  <summary>Maven Dependencies <code>Ehcache 2 (hibernate-ehcache), Ehcache 3 (hibernate-jcache)</code></summary>
+
+```xml
+<profiles> <!-- 5.6.15.Final to 6.5.2.Final   -->
+  <profile>
+    <id>Hibernate5x_ehcache2</id>
+    <activation> <activeByDefault>true</activeByDefault> <jdk>17</jdk> </activation>
+    <properties>
+      <spring-boot-starter-data-jpa>2.7.18</spring-boot-starter-data-jpa>
+      <mysql.connector.j>8.0.33</mysql.connector.j>
+      
+      <querydsl.apt.classifier>jpa</querydsl.apt.classifier>
+      <querydsl.apt.version>5.0.0</querydsl.apt.version>
+      <ehcache.version>2.10.9.2</ehcache.version>
+    </properties>
+    <dependencies>
+      <dependency>
+        <groupId>org.hibernate</groupId>
+        <artifactId>hibernate-core</artifactId>
+        <version>${hibernate.5x.version}</version>
+        <scope>provided</scope>
+      </dependency>
+      <!-- Hibernate EHCache API -->
+      <dependency>
+        <groupId>org.hibernate</groupId>
+        <artifactId>hibernate-ehcache</artifactId>
+        <version>${hibernate.ehcache.version}</version>
+        <!-- <scope>${hibernate-ehcache.scope}</scope> -->
+      </dependency>
+      <!-- EHCache Core APIs -->
+      <dependency>
+        <groupId>net.sf.ehcache</groupId>
+        <artifactId>ehcache</artifactId>
+        <version>${ehcache.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.querydsl</groupId>
+        <artifactId>querydsl-jpa</artifactId>
+        <version>${querydsl.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.querydsl</groupId>
+        <artifactId>querydsl-apt</artifactId>
+        <version>${querydsl.apt.version}</version>
+      </dependency>
+    </dependencies>
+  </profile>
+  <profile>
+    <id>Hibernate6x_ehcache3</id>
+    <activation> <activeByDefault>false</activeByDefault> <jdk>17</jdk> </activation>
+    <properties>
+      <spring-boot-starter-data-jpa>3.3.3</spring-boot-starter-data-jpa>
+      <mysql.connector.j>8.3.0</mysql.connector.j>
+
+      <querydsl.apt.version>5.1.0</querydsl.apt.version>
+      <querydsl.apt.classifier>jakarta</querydsl.apt.classifier>
+    </properties>
+    <dependencies>
+      <dependency>
+        <groupId>org.hibernate.orm</groupId>
+        <artifactId>hibernate-core</artifactId>
+        <version>${hibernate.6x.version}</version>
+        <scope>provided</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.hibernate.orm</groupId>
+        <artifactId>hibernate-jcache</artifactId>
+        <version>${hibernate.jcache.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.ehcache</groupId>
+        <artifactId>ehcache</artifactId>
+        <version>${ehcache3.version}</version>
+        <classifier>jakarta</classifier>
+      </dependency>
+      <dependency>
+        <groupId>com.querydsl</groupId>
+        <artifactId>querydsl-jpa</artifactId>
+        <version>${querydsl.version}</version>
+        <classifier>jakarta</classifier>
+      </dependency>
+      <dependency>
+        <groupId>com.querydsl</groupId>
+        <artifactId>querydsl-apt</artifactId>
+        <version>${querydsl.apt.version}</version>
+        <classifier>${querydsl.apt.classifier}</classifier>
+      </dependency>
+    </dependencies>
+  </profile>
+</profiles>
+```
+
+</details>
+
+</details>
 
 > Hibernate Core Changes, When migrating from Hibernate `5.x` to Hibernate `6.x` (`JPA 2.x to JPA 3.x` with the switch from `javax to jakarta`)
 
