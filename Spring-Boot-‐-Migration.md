@@ -30,30 +30,31 @@ Java Version Compatibility:
 | :-- | -- | -- | -- |
 | Spring Framework<br/>spring-framework.version | 5.3.18 | 5.3.31<br/>[spring-framework-bom-5.3.31](https://repo1.maven.org/maven2/org/springframework/spring-framework-bom/5.3.31/spring-framework-bom-5.3.31.pom)<br/> » org.springframework:spring-jdbc<br/> » org.springframework:spring-tx | 6.1.1 |
 | Spring Data JPA<br/><br/>Hibernate » org.hibernate | spring-data-jpa:2.6.x<br/><br/>hibernate-core » 5.6.7.Final |  <br/><br/>5.6.15.Final | spring-data-jpa:3.2.x<br/><br/>hibernate-core » 6.3.1.Final |
-| Spring Security | spring-security-core:5.6.2 |  [org.springframework.security](https://mvnrepository.com/artifact/org.springframework.security) <br/>» [spring-security-bom](https://mvnrepository.com/artifact/org.springframework.security/spring-security-bom) <br/>» 5.7.11<br/>`spring-security-oauth2-client`<br/>`spring-security-oauth2-jose`  | spring-security-core:6.2.0 |
+| Spring Security | spring-security-core:5.6.2 |  [org.springframework.security](https://mvnrepository.com/artifact/org.springframework.security) <br/>» [spring-security-bom](https://mvnrepository.com/artifact/org.springframework.security/spring-security-bom) » 5.7.11<br/>`spring-security-oauth2-client`<br/>`spring-security-oauth2-jose`  | spring-security-core:6.2.0 |
 | Jackson | Updated versions    | | Updated versions, Jakarta compatible |
 | Apache Commons Codec<br/>CryptoServiceBase64<br/>Password encode/decode | 1.15 |    | 1.16.0 |
 
 > JavaX **Relocated** Jakarta <sup>[mvn](https://mvnrepository.com/search?q=javax)</sup>
 
-| Dependency [JavaX to Jakarta] | Spring Boot 2.6.6 | Spring Boot 3.2.0
+| Dependency [JavaX to Jakarta] | Spring Boot 2.6.6 | Spring Boot 3.2.0 |
 | -- | -- | -- |
 | Jakarta Servlet | javax.servlet:4.0.1 | jakarta.servlet:6.0.0             |
 | Jakarta Persistence | javax.persistence:2.2.3 | jakarta.persistence:3.0.0 |
 | Jakarta Annotations | javax.annotation:1.3.2 | jakarta.annotation:2.0.0   |
 | Jakarta Transactions | javax.transaction:1.3 | jakarta.transaction:2.0.0 |
-| JavaMail/Jakarta API JAR | javax.mail » javax.mail-api<br/>» [1.6.2](https://mvnrepository.com/artifact/javax.mail/javax.mail-api/1.6.2) | jakarta.mail » jakarta.mail-api<br/>» [2.1.2](https://mvnrepository.com/artifact/jakarta.mail/jakarta.mail-api/2.1.2) |
-|  | com.sun.mail » javax.mail<br/>» [1.6.2](https://mvnrepository.com/artifact/com.sun.mail/javax.mail/1.6.2)<br/><br/>com.sun.mail » jakarta.mail<br/>» [1.6.7](https://mvnrepository.com/artifact/com.sun.mail/jakarta.mail/1.6.7) | - |
+| JavaMail/Jakarta API JAR<br/>&nbsp;**Developers**&nbsp;&nbsp;[Mail Clients](https://mvnrepository.com/open-source/mail-clients)<br/>&nbsp;&nbsp;1. Oracle | **javax.mail » javax.mail-api** » [1.6.2](https://mvnrepository.com/artifact/javax.mail/javax.mail-api/1.6.2)<br/>**jakarta.mail » jakarta.mail-api** » 1.6.7 | jakarta.mail » jakarta.mail-api » [2.1.2](https://mvnrepository.com/artifact/jakarta.mail/jakarta.mail-api/2.1.2) |
+| Sun JavaMail API<br/>&nbsp;**Developers**<br/>&nbsp;&nbsp;1. Oracle<br/>&nbsp;&nbsp;2. Eclipse Foundation | com.sun.mail » javax.mail » [1.6.2](https://mvnrepository.com/artifact/com.sun.mail/javax.mail/1.6.2)<br/>**com.sun.mail » jakarta.mail »** [1.6.7](https://mvnrepository.com/artifact/com.sun.mail/jakarta.mail/1.6.7) | - |
 
 ----
 ----
 
 When migrating from Spring Boot 2.x to Spring Boot 3.x, particularly in relation to Hibernate, there are several key changes. These changes primarily align with the updates to Spring Framework 6 and Java 17 (as Spring Boot 3.x requires JDK 17 or later). Additionally, Hibernate 6.x is the default persistence provider in Spring Boot 3.x, and there are changes to the way JPA and Hibernate are integrated and configured.
 
-| Hibernate ORM | Spring Boot 2.x.X | Spring Boot 3.2.0 | Spring Boot 3.3.3 |
+| Hibernate ORM | Spring Boot 2.x.X<sup>[2.7.18.pom](https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-dependencies/2.7.18/spring-boot-dependencies-2.7.18.pom)</sup> | Spring Boot 3.2.0<sup>[3.2.0.pom](https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-dependencies/3.2.0/spring-boot-dependencies-3.2.0.pom)</sup> | Spring Boot 3.3.3<sup>[3.3.3.pom](https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-dependencies/3.3.3/spring-boot-dependencies-3.3.3.pom)</sup> |
 | -- | -- | -- | -- |
 | org.hibernate » hibernate-core | 5.6.7.Final | 6.3.1.Final |  |
-| org.hibernate » hibernate-ehcache<br/>Deprecate hibernate-ehcache module as it is using Ehcache 2 as its back-end, which is deprecated itself in favor of Ehcache 3. | 5.6.7.Final | [Depricated](https://hibernate.atlassian.net/browse/HHH-12441) | Deprecate |
+| org.hibernate » hibernate-ehcache<br/>Deprecate hibernate-ehcache module as it is using Ehcache 2 as its back-end,<br/>which is deprecated itself in favor of Ehcache 3. | 5.6.7.Final | [Depricated](https://hibernate.atlassian.net/browse/HHH-12441) | Deprecate |
+|
 
 
 <details>
@@ -108,19 +109,12 @@ net.sf.ehcache.configurationResourceName = ehcache2.xml
 <!-- <?xml version="1.0" encoding="UTF-8"?>
 <ehcache>
 
-    <defaultCache 
-        maxElementsInMemory="10000" 
-        eternal="false" 
-        timeToIdleSeconds="600" 
-        timeToLiveSeconds="300" />
+    <defaultCache maxElementsInMemory="10000" eternal="false" 
+        timeToIdleSeconds="600" timeToLiveSeconds="300" />
 
-    <cache 
-        name="com.yash.db.entities.Address"
-        maxElementsInMemory="10000" 
-        eternal="false" 
-        timeToIdleSeconds="300"
-        timeToLiveSeconds="600" 
-        overflowToDisk="true" />
+    <cache  name="com.yash.db.entities.Address"
+        maxElementsInMemory="10000" eternal="false" 
+        timeToIdleSeconds="300" timeToLiveSeconds="600"  overflowToDisk="true" />
 </ehcache> -->
 ```
 
@@ -134,7 +128,7 @@ hibernate.javax.cache.provider=org.ehcache.jsr107.EhcacheCachingProvider
 hibernate.javax.cache.uri=ehcache3-jsr107.xml
 ```
 
-
+ehcache3-jsr107.xml
 ```xml
 <<config
     xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'
@@ -182,25 +176,27 @@ hibernate.javax.cache.uri=ehcache3-jsr107.xml
   <summary>Maven Dependencies <code>Ehcache 2 (hibernate-ehcache), Ehcache 3 (hibernate-jcache)</code></summary>
 
 ```xml
+<!-- Conditional Dependency Inclusion (Profiles)
+  If you want to exclude a dependency dynamically based on the environment or profile, you can use Maven profiles.
+  This allows you to specify dependencies that are only included in certain environments.
+   -->
 <profiles> <!-- 5.6.15.Final to 6.5.2.Final   -->
   <profile>
-    <id>Hibernate5x_ehcache2</id>
-    <activation> <activeByDefault>true</activeByDefault> <jdk>17</jdk> </activation>
+    <id>localdb5x</id>
+    <activation>
+      <activeByDefault>false</activeByDefault>
+      <jdk>17</jdk>
+    </activation>
     <properties>
       <spring-boot-starter-data-jpa>2.7.18</spring-boot-starter-data-jpa>
       <mysql.connector.j>8.0.33</mysql.connector.j>
-      
       <querydsl.apt.classifier>jpa</querydsl.apt.classifier>
       <querydsl.apt.version>5.0.0</querydsl.apt.version>
       <ehcache.version>2.10.9.2</ehcache.version>
+      <hibernate.5x.version>5.6.15.Final</hibernate.5x.version>
+      <hibernate.ehcache.version>5.6.15.Final</hibernate.ehcache.version>
     </properties>
     <dependencies>
-      <dependency>
-        <groupId>org.hibernate</groupId>
-        <artifactId>hibernate-core</artifactId>
-        <version>${hibernate.5x.version}</version>
-        <scope>provided</scope>
-      </dependency>
       <!-- Hibernate EHCache API -->
       <dependency>
         <groupId>org.hibernate</groupId>
@@ -227,22 +223,19 @@ hibernate.javax.cache.uri=ehcache3-jsr107.xml
     </dependencies>
   </profile>
   <profile>
-    <id>Hibernate6x_ehcache3</id>
-    <activation> <activeByDefault>false</activeByDefault> <jdk>17</jdk> </activation>
+    <id>localdb6x</id>
+    <activation>
+      <activeByDefault>true</activeByDefault>
+      <jdk>17</jdk>
+    </activation>
     <properties>
       <spring-boot-starter-data-jpa>3.3.3</spring-boot-starter-data-jpa>
       <mysql.connector.j>8.3.0</mysql.connector.j>
-
+      <hibernate.6x.version>6.5.2.Final</hibernate.6x.version>
+      <hibernate.jcache.version>6.5.2.Final</hibernate.jcache.version>
       <querydsl.apt.version>5.1.0</querydsl.apt.version>
-      <querydsl.apt.classifier>jakarta</querydsl.apt.classifier>
     </properties>
     <dependencies>
-      <dependency>
-        <groupId>org.hibernate.orm</groupId>
-        <artifactId>hibernate-core</artifactId>
-        <version>${hibernate.6x.version}</version>
-        <scope>provided</scope>
-      </dependency>
       <dependency>
         <groupId>org.hibernate.orm</groupId>
         <artifactId>hibernate-jcache</artifactId>
@@ -264,11 +257,28 @@ hibernate.javax.cache.uri=ehcache3-jsr107.xml
         <groupId>com.querydsl</groupId>
         <artifactId>querydsl-apt</artifactId>
         <version>${querydsl.apt.version}</version>
-        <classifier>${querydsl.apt.classifier}</classifier>
+        <classifier>jakarta</classifier>
       </dependency>
     </dependencies>
   </profile>
 </profiles>
+<properties>
+  <!-- Default properties (common for all profiles) -->
+  <!-- <hibernate.version>5.6.15.Final</hibernate.version> -->
+</properties>
+<dependencies>
+  <dependency>
+    <groupId>com.mysql</groupId>
+    <artifactId>mysql-connector-j</artifactId>
+    <scope>compile</scope>
+  </dependency>
+  <dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-jpa</artifactId>
+    <version>${spring-boot-starter-data-jpa}</version>
+    <scope>compile</scope>
+  </dependency>
+</dependencies>
 ```
 
 </details>
@@ -442,6 +452,122 @@ Caused by: java.lang.ClassNotFoundException: Could not load requested class : or
 </details>
 
 ----
+
+
+Maven scope and classifier issues:
+
+ * **compile**: Default scope, meaning the dependency is available in both the `compile classpath` and `runtime classpath`.
+ * **provided**: The dependency is provided by the runtime environment (e.g., a servlet container) and `is not packaged in the final artifact`.
+ * **runtime**: The dependency is required at runtime but `not at compile time`.
+ * **test**: The dependency is only available for compiling and running tests.
+ * **system**: Similar to provided, but requires a local file path to the JAR file.
+
+<details>
+  <summary>Maven <b>POM.xml</b> build configuration issues</summary>
+
+----
+
+> Check Your Query Implementation to avoid exception _JpaUserDaoImpl.java:[24,58] incompatible types: `jakarta.persistence.EntityManager` cannot be converted to `javax.persistence.EntityManager`_
+
+Ensure that you are using the correct version of JPAQuery. If you're using the newer `Jakarta versions`, your JPAQuery class should also be compatible with `jakarta.persistence.EntityManager`. Make sure that you have the appropriate version of the query builder library you are using.
+
+```java
+import jakarta.persistence.EntityManager;
+import com.querydsl.jpa.impl.JPAQuery;
+
+// Correct usage with Jakarta EntityManager
+JPAQuery<User> userQuery = new JPAQuery<>(entityManager);
+```
+
+```xml
+<dependency>
+    <groupId>com.querydsl</groupId>
+    <artifactId>querydsl-jpa</artifactId>
+    <version>${querydsl.version}</version>
+    <classifier>jakarta</classifier>
+</dependency>
+```
+
+> Maven dependency scope provided - `Caused by: java.lang.ClassNotFoundException: org.springframework.orm.jpa.JpaVendorAdapter`
+
+```xml
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-data-jpa</artifactId>
+  <version>3.3.3</version>
+  <scope>compile</scope>
+</dependency>
+```
+
+----
+
+</details>
+
+<details>
+  <summary>Flyway Migration Script</summary>
+
+> Flyway can collect all the details it needs to run any database migration from a configuration files
+
+Run the Flyway Clean Command Manually
+
+Try running the Flyway clean command manually from the command line to check if the error persists. If you're using Maven, you can run:
+
+```bash
+mvn flyway:clean
+```
+This will give you more detailed output about what's going wrong. You can also enable debugging to get even more insight:
+```bash
+mvn -X flyway:clean
+```
+
+```
+Run as Maven Build: Flyway Clean Migrate -X
+
+Main
+Base Dir: ${workspace_loc:/my-db}
+GOALS: --non-recursive -Dflyway.configFiles=resources/flywayConfig/flyway.conf -Dflyway.locations=filesystem:resources/mySQL_Migration flyway:clean flyway:migrate
+```
+Ensure the `flyway.conf` file is well-formed.
+
+```conf
+flyway.createSchemas=true
+flyway.url=jdbc:mysql://localhost:3306/
+flyway.user=root
+flyway.password=root
+flyway.schemas=myappschema
+flyway.placeholderReplacement=false
+```
+
+Flyway Maven plugin
+
+```xml
+<plugin>
+    <groupId>org.flywaydb</groupId>
+    <artifactId>flyway-maven-plugin</artifactId>
+    <version>8.5.13</version>
+    <dependencies>
+        <!-- Flyway -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+            <version>8.5.13</version>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+            <version>8.5.13</version>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.3.0</version>
+        </dependency>
+    </dependencies>
+</plugin>
+```
+
+</details>
+
 ----
 
 This artifact was moved to:
@@ -491,38 +617,7 @@ Spring Boot
 
 ----
 
-Hi
-```
-Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'rdbmsEntityManager' defined in class path resource [com/../config/DataSourceConfig.class]: Invocation of init method failed; nested exception is java.lang.NoClassDefFoundError: javax/validation/ValidatorFactory
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1804) ~[spring-beans-5.3.18.jar:5.3.18]
-
-Caused by: java.lang.NoClassDefFoundError: javax/validation/ValidatorFactory
-	at java.lang.Class.getDeclaredMethods0(Native Method) ~[?:?]
-	at java.lang.Class.privateGetDeclaredMethods(Class.java:3402) ~[?:?]
-	at java.lang.Class.getMethodsRecursive(Class.java:3543) ~[?:?]
-	at java.lang.Class.getMethod0(Class.java:3529) ~[?:?]
-	at java.lang.Class.getMethod(Class.java:2225) ~[?:?]
-	at org.hibernate.cfg.beanvalidation.BeanValidationIntegrator.integrate(BeanValidationIntegrator.java:113) ~[hibernate-core-5.6.7.Final.jar:5.6.7.Final]
-	at org.hibernate.internal.SessionFactoryImpl.<init>(SessionFactoryImpl.java:300) ~[hibernate-core-5.6.7.Final.jar:5.6.7.Final]
-```
-
-```xml
-<dependency>
-    <groupId>org.springframework.boot</groupId>
-    <artifactId>spring-boot-starter-data-jpa</artifactId>
-    <version>2.6.6</version>
-    <exclusions>
-        <exclusion>
-            <groupId>javax.validation</groupId>
-            <artifactId>validation-api</artifactId>
-        </exclusion>
-    </exclusions>
-</dependency>
-```
-
 ----
-
-
 
 
 > [start.spring.io](https://start.spring.io/) :: org.springframework.boot:spring-boot-dependencies
