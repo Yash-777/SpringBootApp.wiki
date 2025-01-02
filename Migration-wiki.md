@@ -65,6 +65,66 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 </details>
 
+-----
+If the exception BeanCurrentlyInCreationException is still being thrown, it's likely because of Spring's internal bean creation process, which attempts to resolve circular dependencies when it encounters them. This can happen because Spring tries to resolve dependencies eagerly, which leads to issues when beans depend on each other in a circular fashion.
+
+To handle circular dependencies properly and prevent the exception from being thrown, there are a few things you can try:
+
+ * Avoid Eager Initialization: By default, Spring tries to eagerly initialize beans. In the case of circular dependencies, this can lead to the BeanCurrentlyInCreationException. You can change Spring’s bean initialization strategy to avoid this issue.
+ * Use @Lazy annotation: You can mark one of the dependencies with @Lazy to break the circular dependency, making one bean lazy-loaded rather than eagerly initialized.
+ * Programmatically Handle Circular Dependencies: We can also implement a more specific check for circular dependencies and deal with it in a way that doesn't involve Spring’s bean creation process causing an exception.
+
+-----
+
+#### [Circular References Prohibited by Default from SpringBoot 2.6.0](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-2.6.0-M2-Release-Notes#circular-references-prohibited-by-default) <sup>[Release Notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-Older-Release-Notes)</sup>
+
+Circular references between beans are now prohibited by default<sup>**SpringBoot** [**`Spring-framework`**] ([**`2.5.9`**](https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-dependencies/2.5.9/spring-boot-dependencies-2.5.9.pom) [`5.3.15`]), ([**`2.6.0`**](https://repo1.maven.org/maven2/org/springframework/boot/spring-boot-dependencies/2.6.0/spring-boot-dependencies-2.6.0.pom) [`5.3.13`])</sup>. If your application fails to start due to a BeanCurrentlyInCreationException you are strongly encouraged to update your configuration to break the dependency cycle. If you are unable to do so, circular references can be allowed again by setting spring.main.allow-circular-references to true, or using the new setter methods on SpringApplication and SpringApplicationBuilder This will restore 2.5’s behaviour and automatically attempt to break the dependency cycle.
+
+> How Circular References Were Handled in Previous Versions (Spring 5.x and Before) Spring Boot 2.x:
+
+ * Spring 5.x allowed circular dependencies by default.
+ * When circular dependencies were detected, Spring would resolve them by creating a proxy or using setter injection.
+
+> Change in Spring Framework 6 (Spring Boot 3.x):
+ * Starting from Spring Framework 6, circular dependencies are no longer allowed by default.
+ * The configuration property `spring.main.allow-circular-references=true`, which was used to enable circular reference resolution in `Spring Boot 2.x`, was removed in `Spring Boot 3.x` (which is built on Spring Framework 6).
+
+> Why This Change Was Made:
+ * Circular dependencies are often considered a bad design practice because they introduce tight coupling between components, which can lead to maintenance challenges and can make the system harder to test and scale.
+ * By disallowing circular dependencies, Spring is enforcing looser coupling between components, which leads to more maintainable and modular code.
+
+> What Happens If a Circular Dependency Is Detected in Spring 6 (Spring Boot 3.x)?
+If Spring detects a circular dependency during bean initialization, it will throw an exception, such as:
+
+```vbnet
+org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'beanName': 
+  Unsatisfied dependency expressed through field 'dependencyField'; nested exception is 
+org.springframework.beans.factory.BeanCurrentlyInCreationException: Error creating bean with name 'beanName': 
+  Requested bean is currently in creation: Is there an unresolvable circular reference?
+```
+> How to Log Circular Dependency Issues with Details:
+Although there is no built-in way to disable the circular dependency check, you can log all circular dependency issues in the Spring context initialization by enabling DEBUG logging for Spring Bean initialization.
+
+In `application.properties`:
+
+```properties
+logging.level.org.springframework.beans.factory=DEBUG
+logging.level.org.springframework.context.annotation=DEBUG
+```
+
+You'll likely see something like this in your logs:
+
+```lua
+DEBUG 12345 --- [ main] o.s.b.f.s.DefaultListableBeanFactory     : 
+ : Creating shared instance of singleton bean 'beanName'
+ : Eagerly caching bean 'beanName' as a singleton
+ : Post-processing bean definition 'beanName'
+ : Creating bean instance for 'beanName'
+ : Circular reference detected: 'beanName' depends on 'dependencyBeanName'
+ : Circular dependency detected between 'beanName' and 'dependencyBeanName'
+```
+
+
 In summary, `Spring Boot 3.x` introduces **`stricter handling of circular dependencies`** and other improvements, as it is built on `Spring Framework 6`. This means that circular references are less likely to be tolerated and require intervention such as `@Lazy`, `constructor injection`, or refactoring to avoid the circular dependency.
 
 In `Spring Boot 3.x`, the **`spring.main.allow-circular-references=true`** property has been removed as part of the stricter handling of circular dependencies introduced by `Spring Framework 6`. This change means that, unlike in previous versions of Spring Boot, the framework `no longer allows circular references by default`, `even if the allow-circular-references property is set to true`.
@@ -112,6 +172,22 @@ public class B {
 }
 ```
 This will cause lazy initialization of one of the beans, which will help to avoid the circular dependency.
+> Lazy initialization means that Spring will only create and inject the bean when it’s needed, rather than eagerly initializing it at startup.
+
+A circular dependency occurs when a bean A depends on another bean B, and the bean B depends on bean A as well:
+
+```
+Bean A → Bean B → Bean A
+
+Of course, we could have more beans implied:
+
+Bean A → Bean B → Bean C → Bean D → Bean E → Bean A
+```
+Let’s say we **`don’t have a circular dependency`**. We instead have something like this: `Bean A → Bean B → Bean C`.
+<br/>Spring will create bean C, then create bean B (and inject bean C into it), then create bean A (and inject bean B into it).
+
+But with a circular dependency, Spring cannot decide which of the beans should be created first since they depend on one another. In these cases, Spring will raise a **`BeanCurrentlyInCreationException`** while loading context.
+
 
 Updated Dependency Management for Jakarta EE:
 
