@@ -1,3 +1,16 @@
+
+#### [JSR-000107 JCACHE - Java Temporary Caching API Compatible Implementations](https://jcp.org/aboutJava/communityprocess/implementations/jsr107/index.html)
+
+ * Ehcache - https://github.com/ehcache/ehcache-jcache [ehcache - ehcache.xml](https://www.ehcache.org/documentation/2.8/integrations/hibernate.html#enable-second-level-cache-and-query-cache-settings), []()
+ * Redisson - http://redisson.org/
+ * cache2k - https://cache2k.org/
+ * Hazelcast - http://download.hazelcast.com/downloads/hazelcast-3.3.1.zip<br/>Docs: http://docs.hazelcast.org/docs/3.3/manual/html-single/hazelcast-documentation.html#hazelcast-jcache-implementation <br/>Maven:
+```xml
+<groupId>com.hazelcast</groupId>
+<artifactId>hazelcast</artifactId>
+<version>3.3.1</version>
+```
+
 <details>
   <summary> DB Exceptions: <code>DataIntegrityViolationException, EntityExistsException, SQLIntegrityConstraintViolationException</code></summary>
 
@@ -71,8 +84,12 @@ If the exception BeanCurrentlyInCreationException is still being thrown, it's li
 To handle circular dependencies properly and prevent the exception from being thrown, there are a few things you can try:
 
  * Avoid Eager Initialization: By default, Spring tries to eagerly initialize beans. In the case of circular dependencies, this can lead to the BeanCurrentlyInCreationException. You can change Spring’s bean initialization strategy to avoid this issue.
- * Use @Lazy annotation: You can mark one of the dependencies with @Lazy to break the circular dependency, making one bean lazy-loaded rather than eagerly initialized.
+ * Use `@Lazy` annotation: You can mark one of the dependencies with `@Lazy` to break the circular dependency, making one bean lazy-loaded rather than eagerly initialized.
  * Programmatically Handle Circular Dependencies: We can also implement a more specific check for circular dependencies and deal with it in a way that doesn't involve Spring’s bean creation process causing an exception.
+
+> Key Steps to Fix the Issue:
+* Mark Beans as **`@Lazy`**: In case of circular dependencies, marking one of the beans as @Lazy can resolve the issue by delaying the instantiation of the bean until it's needed.
+ * Avoid Using Circular Dependencies in Constructor Injection: Circular dependencies are often easier to resolve when `using setter injection rather than constructor injection`.
 
 -----
 
